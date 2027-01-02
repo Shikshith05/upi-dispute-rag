@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
 ENV HF_HUB_OFFLINE=1
 
-COPY *.py chunks.jsonl ./
+COPY backend/ ./backend/
 COPY --from=frontend /app/frontend/dist ./frontend/dist
 
 # Do not run as root.
@@ -26,4 +26,4 @@ RUN useradd --no-create-home appuser && chown -R appuser /app/models
 USER appuser
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn api:app --app-dir backend --host 0.0.0.0 --port ${PORT:-8000}"]

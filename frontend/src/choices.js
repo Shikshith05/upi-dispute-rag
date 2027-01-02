@@ -1,4 +1,4 @@
-// The keys match options.py in the Python code.
+// The keys match backend/options.py in the Python code.
 export const PROBLEMS = [
   { key: "P2P_NOT_CREDITED", label: "My friend didn't get the money" },
   { key: "P2M_NOT_CONFIRMED", label: "The shop didn't get the payment" },

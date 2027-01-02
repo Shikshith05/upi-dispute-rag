@@ -8,7 +8,7 @@ import pytest
 
 from search import filter_chunks, find_rules, load_chunks
 
-CHUNKS_PATH = Path(__file__).parent.parent / "chunks.jsonl"
+CHUNKS_PATH = Path(__file__).parent.parent / "backend" / "chunks.jsonl"
 CHUNKS = load_chunks(CHUNKS_PATH)
 
 

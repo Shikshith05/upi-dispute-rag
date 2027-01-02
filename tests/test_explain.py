@@ -10,7 +10,7 @@ from explain import build_prompt, explain
 from reply_checks import find_problem_in_reply
 from search import load_chunks
 
-ALL_RULES = {rule["id"]: rule for rule in load_chunks(Path(__file__).parent.parent / "chunks.jsonl")}
+ALL_RULES = {rule["id"]: rule for rule in load_chunks(Path(__file__).parent.parent / "backend" / "chunks.jsonl")}
 RULES = [ALL_RULES["p2p-2026"]]
 FOUR_DAYS_LATE = {"amount": 400, "late_days": 4, "rupees_per_day": 100}
 GOOD_REPLY = "The bank is late. The rule gives ₹100 per day [p2p-2026]. Possible compensation is ₹400 [p2p-2026]."

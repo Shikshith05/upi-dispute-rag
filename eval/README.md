@@ -26,7 +26,7 @@ One question per line, as JSON. Lines that start with `#` are ignored.
 | `bank_type` | `COMMERCIAL`, `SMALL_FINANCE`, `PAYMENTS`, `LOCAL_AREA`, `RRB`, `UCB` or `RCB` |
 | `paid_on` | Payment date, as YYYY-MM-DD |
 | `complained_on` | The day of the Ombudsman complaint, or `null`. Needed for `BANK_NOT_RESPONDING`. |
-| `expected_ids` | The ids of the right rules from `chunks.jsonl`. Use one id if you can. |
+| `expected_ids` | The ids of the right rules from `backend/chunks.jsonl`. Use one id if you can. |
 | `is_date_question` | `true` if an older or newer version of the rule exists, so the date decides the answer |
 
 ## Run it

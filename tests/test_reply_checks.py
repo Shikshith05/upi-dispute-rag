@@ -14,7 +14,7 @@ from reply_checks import (
 )
 from search import load_chunks
 
-ALL_RULES = {rule["id"]: rule for rule in load_chunks(Path(__file__).parent.parent / "chunks.jsonl")}
+ALL_RULES = {rule["id"]: rule for rule in load_chunks(Path(__file__).parent.parent / "backend" / "chunks.jsonl")}
 RULES = [ALL_RULES["p2p-2026"]]
 FOUR_DAYS_LATE = {"amount": 400, "late_days": 4, "rupees_per_day": 100}
 TWO_DAYS_LATE = {"amount": 200, "late_days": 2, "rupees_per_day": 100}

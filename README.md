@@ -24,7 +24,7 @@ problem, bank, dates, a few words
         v
 1. Filter     keep rules for this problem, bank type and date
 2. Rank       BM25 keywords + meaning (all-MiniLM-L6-v2), merged with RRF
-3. Calculate  ₹100 for each late day, in plain Python
+3. Calculate  daily amount from the rule x late days, in plain Python
 4. Explain    an LLM explains the rules that are left (optional)
 5. Check      reject the text if a rule id, amount, % or time limit is not ours
         |
@@ -36,15 +36,16 @@ Without an LLM key, or if a check fails, the app shows the rules and the amount 
 
 | File | Job |
 |---|---|
-| `chunks.jsonl` | The 23 rules: official text, plain summary, dates, source |
-| `search.py`, `keyword_search.py` | Date filter, meaning search, BM25, RRF |
-| `calculate.py` | Compensation |
-| `sms.py` | Read an SMS, hide private details |
-| `explain.py` | LLM prompt and the checks on its reply |
-| `messages.py` | Next steps and complaint letter |
-| `answer.py` | Puts the steps together |
-| `api.py`, `rate_limit.py` | Web API |
-| `ask.py` | Command-line version, without the LLM |
+| `backend/chunks.jsonl` | The 23 rules: official text, plain summary, dates, daily amount, source |
+| `backend/search.py`, `keyword_search.py` | Date filter, meaning search, BM25, RRF |
+| `backend/calculate.py` | Compensation |
+| `backend/sms.py` | Read an SMS, hide private details |
+| `backend/explain.py` | LLM prompt and API call |
+| `backend/reply_checks.py` | Checks on the LLM's reply |
+| `backend/messages.py` | Next steps and complaint letter |
+| `backend/answer.py` | Puts the steps together |
+| `backend/api.py`, `rate_limit.py` | Web API |
+| `backend/ask.py` | Command-line version |
 | `frontend/` | React app |
 | `eval/` | Search evaluation |
 
@@ -56,7 +57,7 @@ You need Python 3.11 and Node.js 22. These commands are for Windows PowerShell.
 python -m venv .venv
 .venv\Scripts\activate
 pip install --no-cache-dir -r requirements.txt
-uvicorn api:app
+uvicorn api:app --app-dir backend
 ```
 
 The first start downloads the model (about 90 MB). Then, in a second terminal:
@@ -69,11 +70,11 @@ npm run dev
 
 Open http://127.0.0.1:5173.
 
-To use one server only, run `npm run build` in `frontend`, restart `uvicorn api:app`, and open http://127.0.0.1:8000.
+To use one server only, run `npm run build` in `frontend`, restart the server, and open http://127.0.0.1:8000.
 
 **LLM (optional).** Copy `.env.example` to `.env` and fill in the three values. Any API in the OpenAI "chat completions" format should work.
 
-**Command line.** `python ask.py`
+**Command line.** `python backend/ask.py`
 
 ## Test it
 
@@ -114,7 +115,7 @@ Not deployed yet, and the Docker image has not been built or tested.
 - **Search quality is not measured yet** with real questions.
 - **The LLM checks cover rule ids, numbers and a few risky phrases, not meaning.** A wrong sentence can pass if its numbers are right, such as "₹100 in total" when the rule says ₹100 per day. The checks are strict, so they also reject some good replies.
 - **RBI does not say clearly who receives the ₹100 per day** in a person-to-person transfer: see paras 4.4(a) and 4.8. The app shows both.
-- **Some dates are our reading of RBI's words.** See `to_check` in `chunks.jsonl`. The fraud wording comes from the commercial bank directions; other banks have their own with matching wording.
-- **Rules can change.** Nothing updates `chunks.jsonl` automatically. Last checked against the sources on 2 January 2027.
+- **Some dates are our reading of RBI's words.** See `to_check` in `backend/chunks.jsonl`. The fraud wording comes from the commercial bank directions; other banks have their own with matching wording.
+- **Rules can change.** Nothing updates `backend/chunks.jsonl` automatically. Last checked against the sources on 2 January 2027.
 - **English only.**
 - **SMS reading was tested with made-up messages**, in the style of SBI, HDFC and ICICI.

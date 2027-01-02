@@ -1,4 +1,4 @@
-"""The web API. Run: uvicorn api:app"""
+"""The web API. Run from the project folder: uvicorn api:app --app-dir backend"""
 
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -18,8 +18,9 @@ from rate_limit import WINDOW_SECONDS, is_allowed
 from search import embed_summary, load_chunks
 from sms import read_sms
 
-PROJECT = Path(__file__).parent
-CHUNKS = load_chunks(PROJECT / "chunks.jsonl")
+BACKEND = Path(__file__).resolve().parent
+FRONTEND = BACKEND.parent / "frontend" / "dist"
+CHUNKS = load_chunks(BACKEND / "chunks.jsonl")
 RULES_BY_ID = {chunk["id"]: chunk for chunk in CHUNKS}
 INDIA_TIME = timezone(timedelta(hours=5, minutes=30))
 
@@ -107,5 +108,5 @@ def health():
 
 
 # After "npm run build", the same server also serves the front end.
-if (PROJECT / "frontend" / "dist").is_dir():
-    app.mount("/", StaticFiles(directory=PROJECT / "frontend" / "dist", html=True))
+if FRONTEND.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND, html=True))

@@ -9,7 +9,7 @@ from calculate import compensation, compensation_note, count_late_days
 from search import load_chunks
 
 TODAY = date(2027, 3, 1)
-RULES = {rule["id"]: rule for rule in load_chunks(Path(__file__).parent.parent / "chunks.jsonl")}
+RULES = {rule["id"]: rule for rule in load_chunks(Path(__file__).parent.parent / "backend" / "chunks.jsonl")}
 PERSON = RULES["p2p-2026"]
 SHOP = RULES["p2m-2026"]
 

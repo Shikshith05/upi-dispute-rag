@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT))
+sys.path.insert(0, str(PROJECT / "backend"))
 
 from search import (
     filter_chunks,
@@ -155,7 +155,7 @@ def main():
         print(f"{path.name} has no questions yet. See eval/README.md for how to write them.")
         return
 
-    chunks = load_chunks(PROJECT / "chunks.jsonl")
+    chunks = load_chunks(PROJECT / "backend" / "chunks.jsonl")
     check_questions(questions, chunks)
     date_count = sum(question["is_date_question"] for question in questions)
     print(f"{path.name}: {len(questions)} questions, {date_count} of them about dates")

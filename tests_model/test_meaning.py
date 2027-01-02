@@ -5,7 +5,7 @@ from pathlib import Path
 
 from search import embed_summary, find_rules, load_chunks, load_model, rank_by_meaning
 
-CHUNKS = load_chunks(Path(__file__).parent.parent / "chunks.jsonl")
+CHUNKS = load_chunks(Path(__file__).parent.parent / "backend" / "chunks.jsonl")
 NEW_YEAR = date(2027, 1, 1)
 
 

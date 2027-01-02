@@ -8,7 +8,7 @@ import pytest
 import search
 from answer import build_answer
 
-RULES = {rule["id"]: rule for rule in search.load_chunks(Path(__file__).parent.parent / "chunks.jsonl")}
+RULES = {rule["id"]: rule for rule in search.load_chunks(Path(__file__).parent.parent / "backend" / "chunks.jsonl")}
 
 # This rule is not real. It pays Rs.200 per day, after 2 days, from 1 March 2027.
 OLD_RULE = {**RULES["p2p-2026"], "end": "2027-02-28"}

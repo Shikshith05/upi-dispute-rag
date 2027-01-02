@@ -7,7 +7,7 @@ from pathlib import Path
 from options import FAILED_PAYMENTS, PROBLEMS
 from search import load_chunks
 
-CHUNKS = load_chunks(Path(__file__).parent.parent / "chunks.jsonl")
+CHUNKS = load_chunks(Path(__file__).parent.parent / "backend" / "chunks.jsonl")
 
 
 def test_every_rule_has_its_own_id():

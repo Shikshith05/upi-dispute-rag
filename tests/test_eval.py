@@ -19,7 +19,7 @@ from eval.run_eval import (
 from search import load_chunks
 
 PROJECT = Path(__file__).parent.parent
-CHUNKS = load_chunks(PROJECT / "chunks.jsonl")
+CHUNKS = load_chunks(PROJECT / "backend" / "chunks.jsonl")
 OTP_QUESTION = {
     "question": "I told a caller my OTP",
     "problem": "FRAUD",
