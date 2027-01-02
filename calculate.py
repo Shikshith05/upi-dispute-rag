@@ -42,3 +42,11 @@ def compensation_note(problem):
     if problem == "P2P_NOT_CREDITED":
         return PERSON_TO_PERSON_NOTE
     return ""
+
+
+def describe_calculation(amount):
+    """Say in words what the code calculated. The reply may use these numbers."""
+    if amount is None:
+        return "No amount was calculated."
+    late_days = amount // RUPEES_PER_DAY
+    return f"Possible compensation: ₹{amount} ({late_days} days late, ₹{RUPEES_PER_DAY} per day)."
