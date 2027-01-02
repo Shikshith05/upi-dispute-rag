@@ -108,3 +108,11 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **Three rows were added,** and the four old rows were kept. Before, "hybrid + filters" had no filtered row to compare with, so nobody could tell if the merge or the filters helped.
 - **Each search is now timed 10 times instead of 20,** because there are seven rows. With 30 questions, that is still 300 times per row.
 - **"keyword + filters" can return fewer rules** than the other filtered rows, because rules with no shared word are left out. That is how keyword search works in the app too.
+
+### LLM checks
+
+- **Days late count as "in the calculation".** The prompt now says "₹400 (4 days late, ₹100 per day)", so "4 days late" passes and "9 days late" does not.
+- **Working days and days are different.** If a rule says "3 working days", the reply may not say "3 days". "Calendar days" and "days" are the same.
+- **Calendar dates are always rejected.** The prompt contains none, so any date in a reply is made up. The screen already shows the right due date.
+- **Vague numbers** ("a few days", "half") are rejected, because code cannot compare them with a rule.
+- **Who receives the compensation** is checked sentence by sentence, only for payments to a person. A sentence about compensation may not mention any person or account. This also rejects some harmless sentences. I chose that because a wrong promise about money is worse than a missing explanation. The prompt tells the LLM about this.

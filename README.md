@@ -26,7 +26,7 @@ problem, bank, dates, a few words
 2. Rank       BM25 keywords + meaning (all-MiniLM-L6-v2), merged with RRF
 3. Calculate  ₹100 for each late day, in plain Python
 4. Explain    an LLM explains the top 3 rules (optional)
-5. Check      reject the text if it cites an unknown rule or a new amount
+5. Check      reject the text if a rule id, amount, % or time limit is not ours
         |
         v
 amount, explanation, next steps, rules with links, complaint
@@ -112,7 +112,7 @@ Not deployed yet, and the Docker image has not been built or tested.
 
 - **The LLM step was tested only with fake replies.** No real LLM has been used.
 - **Search quality is not measured yet** with real questions.
-- **The LLM checks cover rule ids and rupee amounts, not meaning.** A wrong sentence without a wrong id or amount can pass.
+- **The LLM checks cover rule ids, numbers and a few risky phrases, not meaning.** A wrong sentence can pass if its numbers are right, such as "₹100 in total" when the rule says ₹100 per day. The checks are strict, so they also reject some good replies.
 - **RBI does not say clearly who receives the ₹100 per day** in a person-to-person transfer: see paras 4.4(a) and 4.8. The app shows both.
 - **Some dates are our reading of RBI's words.** See `to_check` in `chunks.jsonl`. The fraud wording comes from the commercial bank directions; other banks have their own with matching wording.
 - **Rules can change.** Nothing updates `chunks.jsonl` automatically. Last checked against the sources on 2 January 2027.

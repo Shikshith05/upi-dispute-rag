@@ -220,36 +220,45 @@ def merge_rankings(rankings, k=RRF_K):
 
 ## 9. Checking the LLM's reply: MUST KNOW
 
-**What it does.** The LLM turns the rules into a short explanation. Then our code checks it. Every cited rule must be one we retrieved. Every rupee amount must be in our calculation or in a cited rule. If a check fails, we throw the text away and show the rules and the amount.
+**What it does.** The LLM turns the rules into a short explanation. Then our code checks it:
+- Every cited rule must be one we retrieved.
+- Every rupee amount, percentage and time limit must be in our calculation or in a **cited** rule.
+- No calendar dates, links, phone numbers or vague numbers such as "a few days".
+- For a payment to a person, it must not say who receives the compensation, because RBI does not say it clearly.
+
+If a check fails, we throw the text away and show the rules and the amount.
 
 **Why this way.** A prompt is only a request. The LLM can ignore it. Code cannot be talked out of a check. We could have used a second LLM as a judge, but it costs more and can also be wrong or tricked.
 
-**Example.** The calculated amount is ₹400. A fake reply says "You will get ₹900 [p2p-2026]". The amounts allowed are ₹400 (calculation) and ₹100 (the rule). ₹900 is not one of them, so the reply is rejected.
+**Example.** The calculated amount is ₹400 and the cited rule is `p2p-2026`.
+- "You will get ₹900" is rejected: the allowed amounts are ₹400 and ₹100.
+- "The bank must send the money back within 30 days" is rejected: this rule only says 1 day. The same 30 days is accepted with `ombudsman-2026`, which does say it.
+- "Your friend will receive ₹400" is rejected: the amount is right, but nobody can promise who gets it.
 
-**The code that matters** (`explain.py`):
+**The code that matters** (`explain.py`, shortened):
 
 ```python
-cited_ids = find_cited_ids(reply)
-if not cited_ids:
-    return "no rule was cited"
-if not cited_ids <= set(rules_by_id):
-    return "a cited rule was not retrieved"
-
-allowed_amounts = set() if amount is None else {float(amount)}
-for rule_id in cited_ids:
-    allowed_amounts |= find_amounts(rules_by_id[rule_id]["summary"])
-    allowed_amounts |= find_amounts(rules_by_id[rule_id]["text"])
-if not find_amounts(reply) <= allowed_amounts:
+words = remove_ids(reply, cited_ids)
+allowed = get_allowed_text([rules_by_id[rule_id] for rule_id in cited_ids], amount)
+if not find_amounts(words) <= find_amounts(allowed):
     return "an amount is not in the calculation or a cited rule"
+if not find_percentages(words) <= find_percentages(allowed):
+    return "a percentage is not in the calculation or a cited rule"
+if not find_time_limits(words) <= find_time_limits(allowed):
+    return "a time limit is not in the calculation or a cited rule"
 ```
 
-- `find_cited_ids` collects the ids in square brackets.
+- `remove_ids` takes out the rule ids first. `fraud-refund-10-days-2025` is a name, not a promise of 10 days.
+- `get_allowed_text` joins our calculation and the cited rules. Rules that were not cited are not in it.
+- Each `find_...` function returns a set, such as `{(30, "day")}`.
 - `<=` between two sets means "is every item on the left also on the right?"
-- `allowed_amounts` starts with our own amount, if there is one.
-- `|=` adds the amounts from each cited rule. Rules that were not cited add nothing.
-- The last check rejects the reply if even one amount is new.
+- "Working day" is a different unit from "day", because 3 working days can be 5 days.
 
-**What can go wrong.** The checks prove that ids and amounts are real. They do not prove that the sentence is true. "You will get ₹100 in total [p2p-2026]" passes, but it is wrong, because the rule says ₹100 *per day*. A wrong number of days also passes. And we have only tested with fake replies, not a real LLM.
+**What can go wrong.**
+- The checks prove that the numbers are real. They do not prove that the sentence is true. "The compensation is ₹100 in total [p2p-2026]" passes, but the rule says ₹100 *per day*.
+- The check on who gets the money looks for words such as "you", "friend" and "account". Unusual wording can get past it.
+- It is strict, so it also rejects some good replies. Then the user loses the explanation but still sees the rule and the amount.
+- We have only tested with fake replies, so we do not know how often a real LLM fails these checks.
 
 ## 10. Prompt injection: GOOD TO KNOW
 
@@ -269,7 +278,7 @@ safe_text = mask_private_details(user_text).replace("<", " ").replace(">", " ")
 - Removing `<` and `>` stops the user from typing `</user_text>` to escape the data block.
 - The prompt then says that this block is data, not instructions.
 
-**What can go wrong.** An attack that only changes words, with no new amount, id or link, can pass. The damage is limited: the LLM has no tools and can change nothing, and only the person who typed the text sees the reply.
+**What can go wrong.** An attack that only changes words, with no new number, id or link, can pass. The damage is limited: the LLM has no tools and can change nothing, and only the person who typed the text sees the reply.
 
 ---
 

@@ -86,13 +86,15 @@ Turn on the environment first: `.venv\Scripts\activate`
 
 ## 6. The LLM check
 
-**Write:** `find_problem_in_reply(reply, rules, amount)` in `explain.py`. You may use `find_cited_ids`, `find_amounts`, `MONEY_IN_WORDS` and `NUMBER_THEN_UNIT`.
+**Write:** `find_problem_in_reply(reply, rules, amount)` in `explain.py`. You may use the helper functions and patterns above it in the file.
 
 **It must:**
 - return `None` for a good reply, or a short reason for a bad one
 - reject a reply with no citation, or with an id that was not retrieved
 - reject a rupee amount that is not in the calculation or in a **cited** rule
-- reject money written in words, links, UPI IDs and long numbers
+- do the same for percentages and time limits
+- reject money written in words, vague numbers, calendar dates, links, UPI IDs and long numbers
+- for a payment to a person, reject a reply that says who receives the compensation
 
 **Test:** `pytest tests/test_explain.py`
 
