@@ -59,7 +59,7 @@ def rank_chunks(question, chunks):
 
     model = SentenceTransformer(MODEL_NAME)
     question_vector = model.encode(question)
-    chunk_vectors = model.encode([chunk["text"] for chunk in chunks])
+    chunk_vectors = model.encode([chunk["summary"] for chunk in chunks])
     scores = util.cos_sim(question_vector, chunk_vectors)[0].tolist()
 
     pairs = list(zip(chunks, scores))
