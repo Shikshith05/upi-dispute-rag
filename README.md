@@ -2,7 +2,7 @@
 
 A UPI payment went wrong. Which RBI rule applies, how much compensation is possible, and what should you do next? This app answers that from 23 official rules, and links to every source.
 
-**General information, not legal advice.**
+**General information, not legal advice.** This project was built with [Claude Code](https://claude.com/claude-code).
 
 | Choose the problem | Add details | Get the answer | Fraud: act first |
 |---|---|---|---|
@@ -80,13 +80,13 @@ To use one server only, run `npm run build` in `frontend`, restart the server, a
 
 ```powershell
 pytest                # all tests
-pytest tests          # fast tests, no model
+pytest tests          # fast tests, no model. GitHub runs these on every push
 cd frontend; npm run e2e    # browser check in Edge; start both servers first
 ```
 
 ## Evaluation
 
-`python eval/run_eval.py` compares keyword, meaning, hybrid, and hybrid with filters. **There are no results yet**, because `eval/questions.jsonl` is still empty. See [eval/README.md](eval/README.md).
+`python eval/run_eval.py` compares keyword, meaning and hybrid search, with and without the filters. **There are no results yet**, because `eval/questions.jsonl` is still empty. See [eval/README.md](eval/README.md).
 
 ## API
 
@@ -113,7 +113,7 @@ Not deployed yet, and the Docker image has not been built or tested.
 
 - **The LLM step was tested only with fake replies.** No real LLM has been used.
 - **Search quality is not measured yet** with real questions.
-- **The LLM checks cover rule ids, numbers and a few risky phrases, not meaning.** A wrong sentence can pass if its numbers are right, such as "₹100 in total" when the rule says ₹100 per day. The checks are strict, so they also reject some good replies.
+- **An LLM reply with correct numbers can still be wrong.** The checks look at rule ids, numbers and a few risky phrases, not at meaning. For example, "You shared your OTP, but you lose nothing if you report it within 5 calendar days [fraud-third-party-breach-2027]" passes every check. The rule and the 5 days are real, but that rule is for failures outside your control. Sharing an OTP counts as carelessness, so a different rule applies. Always read the rule itself. The checks are also strict, so they reject some good replies.
 - **RBI does not say clearly who receives the ₹100 per day** in a person-to-person transfer: see paras 4.4(a) and 4.8. The app shows both.
 - **Some dates are our reading of RBI's words.** See `to_check` in `backend/chunks.jsonl`. The fraud wording comes from the commercial bank directions; other banks have their own with matching wording.
 - **Rules can change.** Nothing updates `backend/chunks.jsonl` automatically. Last checked against the sources on 2 January 2027.

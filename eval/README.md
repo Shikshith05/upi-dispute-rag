@@ -51,6 +51,13 @@ python eval/run_eval.py eval/dev_questions.jsonl   # AI-written, for checking th
 | keyword + filters, meaning + filters, hybrid + filters | Rules for this problem, bank type and date |
 | hybrid + problem and bank filters, no date | Rules for this problem and bank type, old and new |
 
-"hybrid + filters" is what the app does. What each comparison shows is in INTERVIEW.md, part 11.
+"hybrid + filters" is what the app does.
+
+| Compare | What a difference shows |
+|---|---|
+| keyword + filters, meaning + filters, hybrid + filters | Whether merging the two rankings helps in the app |
+| hybrid + problem and bank filters, no date, and hybrid + filters | What the date filter adds by itself |
+| hybrid, and hybrid + problem and bank filters, no date | How much the user's own choices help |
+| keyword only, meaning only, hybrid | How good the ranking is without any filter |
 
 Recall@5 is not reported. The filters leave 5 rules or fewer, so it would always look perfect.

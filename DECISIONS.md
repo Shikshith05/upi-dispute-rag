@@ -80,7 +80,7 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **Error messages never repeat the input**, because it could be a private SMS. FastAPI repeats it by default.
 - **Next steps and the complaint letter are fixed texts**, not LLM text, so they are always safe to copy. The fraud letter does not say who is at fault, because the user may have shared an OTP.
 - **The 1930 helpline, cybercrime.gov.in, cms.rbi.org.in and 14448** were checked against the RBI documents.
-- **`ask.py` (command line) still works**, without the LLM, SMS or complaint letter.
+- **`ask.py` (command line) still works**, without the SMS or complaint letter.
 - **A warning about `httpx2`** appears in the tests. It comes from FastAPI's test tool and does not affect the app.
 
 ## Stage 7: front end
@@ -120,3 +120,16 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 ### Complaint letter
 
 - **For a payment to a person,** the letter asks the bank to pay any compensation due under RBI's rules and to confirm who will receive it. It no longer sounds as if the sender must get it. The amount is still there as "by my count". The shop letter is unchanged.
+
+## Final clean-up
+
+File names in the older sections above are from before the move to `backend/`.
+
+- **The 2019 circular says the same two things under other numbers:** Annex, paragraph 1(a) (the penalty goes to the beneficiary) and paragraph 5 (the customer's account). This was checked on RBI's page. The numbers are now stored in each P2P rule. A P2P rule without them gets a note without numbers.
+- **Credit, refund and reversal SMS:** the first word about money decides. "Debited... RAMESH credited" starts with "debited", so it is a payment. A refund word anywhere means money came back, except after "will be". If the app is wrong, it only asks the user to type the date.
+- **Back while loading:** a late answer is ignored. "Read SMS" had the same problem, because a late result could fill in the next form, so it got the same fix.
+- **The daily values are in the rule** (`days_allowed`, `rupees_per_day`). The shop's next step no longer says "5 days", because that was another fixed copy.
+- **Late days are counted once** and passed on with the amount. The API now also returns `late_days`, `rupees_per_day` and each rule's search `score`.
+- **`ask.py` uses `build_answer`,** so it also shows the LLM's explanation if there is a key. If the dates are impossible, it now stops with a message, like the API.
+- **Reply checks were moved, not changed.** A script compared the code before and after the move.
+- **The GitHub workflow** installs four packages, with versions from `requirements.txt`. The tests in `tests_model/` need torch, so they only run on a laptop.
