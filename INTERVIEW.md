@@ -126,3 +126,87 @@ return text
 - `pattern.sub(label, text)` replaces every match.
 
 **What can go wrong.** Names and addresses are not hidden. An account number written in words is not found.
+
+---
+
+# Stage 3: hybrid search
+
+## 6. Meaning search (embeddings): MUST KNOW
+
+**What it does.** A small model turns each sentence into 384 numbers (a vector). Sentences with similar meaning get similar vectors. We compare the question's vector with each rule's vector.
+
+**Why this way.** `all-MiniLM-L6-v2` is small, free and runs on a CPU. A larger model or a paid API might rank better, but would be slower or would send the user's words to another company. We do not use a vector database, because comparing with 23 vectors takes almost no time.
+
+**Example.** "I gave my OTP to a stranger" scores 0.431 with the negligence rule and 0.169 with the third-party breach rule.
+
+**The code that matters** (`search.py`):
+
+```python
+@lru_cache(maxsize=None)
+def embed_summary(summary):
+    return load_model().encode(summary, normalize_embeddings=True)
+
+def rank_by_meaning(question, chunks):
+    question_vector = load_model().encode(question, normalize_embeddings=True)
+    scores = [float(question_vector @ embed_summary(chunk["summary"])) for chunk in chunks]
+    return sort_by_score(chunks, scores)
+```
+
+- `@lru_cache` remembers the result. Each rule is embedded once, then reused. `load_model` uses the same trick, so the model loads once.
+- `normalize_embeddings=True` makes each vector length 1.
+- `@` is the dot product. For vectors of length 1, it equals the cosine similarity.
+- `sort_by_score` puts the best rule first.
+
+**What can go wrong.** A score is not a probability: 0.5 does not mean "50% sure". The model misses exact details such as "not" and numbers. It works best in English.
+
+## 7. BM25 keyword search: MUST KNOW
+
+**What it does.** Scores a rule by the words it shares with the question. Rare words count more. Repeated words help less each time. Long texts are marked down a little.
+
+**Why this way.** Meaning search can blur exact words like "OTP" or "Ombudsman". BM25 catches them. We could have used the `rank-bm25` package. We wrote it because it is short, and we can explain every line.
+
+**Example.** For "I shared my OTP with a caller and money was taken from my account", in 2027, only the negligence rule shares useful words. It scores 5.6. The other four score 0.
+
+**The code that matters** (`keyword_search.py`):
+
+```python
+for word in set(split_words(question)):
+    rarity = word_rarity(word, documents)
+    for index, document in enumerate(documents):
+        count = document[word]
+        length_penalty = 1 - B + B * lengths[index] / average_length
+        scores[index] += rarity * count * (K1 + 1) / (count + K1 * length_penalty)
+```
+
+- `set(...)` : each question word is used once.
+- `rarity` (IDF) is high for a word that few rules contain.
+- `count` is how often the word is in this rule. If it is 0, the whole line adds 0.
+- `length_penalty` is 1 for a rule of average length, and more for a longer one.
+- In the last line, `count` is both above and below the division. So the score grows more slowly with each repeat.
+
+**What can go wrong.** No shared word means no score: "scammed" does not match "fraud". There is no stemming, so "receive" does not match "received".
+
+## 8. Reciprocal Rank Fusion (RRF): MUST KNOW
+
+**What it does.** Merges the two rankings. Each rule gets `1 / (60 + rank)` from each list, and the two are added.
+
+**Why this way.** BM25 scores (like 5.6) and cosine scores (like 0.431) are on different scales, so adding them is unfair. RRF uses only positions. We could have scaled both scores and given them weights, but choosing weights needs test data that we do not have yet.
+
+**Example.** "Someone called me, I told them the OTP and lost money". The small-value rule is 3rd by meaning and 2nd by keywords: 1/63 + 1/62 = 0.0320. The bank-fault rule is 2nd by meaning and not in the keyword list: 1/62 = 0.0161. So the small-value rule moves up to 2nd.
+
+**The code that matters** (`search.py`):
+
+```python
+def merge_rankings(rankings, k=RRF_K):
+    merged = {}
+    for ranking in rankings:
+        for rank, rule_id in enumerate(ranking, start=1):
+            merged[rule_id] = merged.get(rule_id, 0) + 1 / (k + rank)
+    return merged
+```
+
+- `enumerate(ranking, start=1)` gives the position: first is 1, not 0.
+- `merged.get(rule_id, 0)` starts at 0 the first time we see a rule.
+- `k = 60` is the value from the original paper. It keeps first place from being worth far more than second.
+
+**What can go wrong.** RRF ignores how big a win was: a clear first place and a narrow one count the same. A weak keyword list can push a good rule down. With five rules or fewer, hybrid may not help much, so we measure it in Stage 5.

@@ -44,3 +44,12 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **Names are not masked.** Finding names reliably needs a language model. The SMS itself is never sent to the LLM; only the user's own description is, after masking.
 - **Year-first dates** (2027-01-05) are ignored, because you asked for day first. They are not misread as another date.
 - The test messages are made up. They copy the style of SBI, HDFC and ICICI messages but are not real ones.
+
+## Stage 3: hybrid search
+
+- **BM25 settings:** the usual k1 = 1.5 and b = 0.75. They were not tuned, because there are no real test questions yet.
+- **Common words are ignored** using a short fixed list. There is no stemming, so "received" and "receive" are different words. Meaning search covers that.
+- **Word rarity comes from all 23 rules**, not from the few that pass the filter. Five rules are too few to tell which words are rare.
+- **Rules with no shared word are not in the keyword list**, so they get nothing from it. Otherwise a rule would gain points for its position in the file.
+- **Ties** after merging keep the meaning order.
+- **The score shown to users is still the meaning score** (0 to 1). The merged score is about 0.03 for the best possible rule, which means nothing to a reader. So the scores may not be in falling order.
