@@ -116,3 +116,7 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **Calendar dates are always rejected.** The prompt contains none, so any date in a reply is made up. The screen already shows the right due date.
 - **Vague numbers** ("a few days", "half") are rejected, because code cannot compare them with a rule.
 - **Who receives the compensation** is checked sentence by sentence, only for payments to a person. A sentence about compensation may not mention any person or account. This also rejects some harmless sentences. I chose that because a wrong promise about money is worse than a missing explanation. The prompt tells the LLM about this.
+
+### Complaint letter
+
+- **For a payment to a person,** the letter asks the bank to pay any compensation due under RBI's rules and to confirm who will receive it. It no longer sounds as if the sender must get it. The amount is still there as "by my count". The shop letter is unchanged.

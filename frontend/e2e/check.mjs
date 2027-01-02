@@ -59,6 +59,7 @@ async function checkFriend(page) {
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(copied, /700587654321/);
   assert.match(copied, /₹500\.00/);
+  assert.match(copied, /confirm who will receive it/);
   await savePicture(page, "3-answer");
 }
 

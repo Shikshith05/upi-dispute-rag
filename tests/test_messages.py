@@ -43,3 +43,16 @@ def test_fraud_letter_does_not_claim_who_is_to_blame():
 
 def test_ignored_complaint_is_written_to_the_ombudsman():
     assert write_complaint("BANK_NOT_RESPONDING", PAID).startswith("To: The RBI Ombudsman")
+
+
+def test_payment_to_a_person_asks_the_bank_who_receives_the_compensation():
+    for returned_on in (None, date(2027, 1, 10)):
+        complaint = write_complaint("P2P_NOT_CREDITED", PAID, returned_on, late_amount=400)
+        assert "pay any compensation due under RBI's rules, and confirm who will receive it" in complaint
+        assert "₹400" in complaint
+
+
+def test_payment_to_a_shop_does_not_ask_who_receives_it():
+    complaint = write_complaint("P2M_NOT_CONFIRMED", PAID, late_amount=200)
+    assert "₹100 per day of delay" in complaint
+    assert "who will receive it" not in complaint

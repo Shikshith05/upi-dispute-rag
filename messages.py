@@ -52,11 +52,19 @@ def describe_late_payment(problem, returned_on, late_amount):
     else:
         lines.append(f"The money came back only on {format_date(returned_on)}.")
     if late_amount > 0:
-        lines.append(
-            f"Please also pay the compensation of ₹100 per day of delay under RBI's rules. "
-            f"By my count, this is ₹{late_amount}{' so far' if returned_on is None else ''}."
-        )
+        lines.append(ask_for_compensation(problem, late_amount, still_late=returned_on is None))
     return " ".join(lines)
+
+
+def ask_for_compensation(problem, late_amount, still_late):
+    """Ask for the daily compensation. RBI is not clear who gets it if a person was paid."""
+    count = f"By my count, this is ₹{late_amount}{' so far' if still_late else ''}."
+    if problem == "P2P_NOT_CREDITED":
+        return (
+            "Please also pay any compensation due under RBI's rules, "
+            f"and confirm who will receive it. {count}"
+        )
+    return f"Please also pay the compensation of ₹100 per day of delay under RBI's rules. {count}"
 
 
 def write_complaint(problem, paid_on, returned_on=None, amount=None, reference=None, late_amount=0):
