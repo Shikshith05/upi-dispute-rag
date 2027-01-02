@@ -206,13 +206,25 @@ def test_llm_gets_every_filtered_rule_and_may_cite_the_last_one(monkeypatch):
 # Notices about the limits of the rules
 
 
-@pytest.mark.parametrize("paid_on, is_shown", [("2026-12-31", False), ("2027-01-01", True)])
-def test_approved_scam_notice_starts_with_the_2027_fraud_rules(paid_on, is_shown):
-    notices = post_answer(problem="FRAUD", paid_on=paid_on).json()["notices"]
-    assert notices == ([
-        "If you approved the payment yourself because of a scam, RBI's rules do not clearly say "
-        "you are covered. Report it anyway and ask your bank."
-    ] if is_shown else [])
+OLD_FRAUD_NOTICE = (
+    "These rules are about payments you did not authorise. If you approved the payment yourself, "
+    "they may not cover you. Report it anyway and ask your bank."
+)
+NEW_FRAUD_NOTICE = (
+    "If you approved the payment yourself because of a scam, RBI's rules do not clearly say "
+    "you are covered. Report it anyway and ask your bank. "
+    "If you were threatened or forced, RBI's definition of fraud includes this kind of payment. "
+    "What you get back still depends on the rules below."
+)
+
+
+@pytest.mark.parametrize("paid_on, notice", [
+    ("2018-01-01", OLD_FRAUD_NOTICE),
+    ("2026-12-31", OLD_FRAUD_NOTICE),
+    ("2027-01-01", NEW_FRAUD_NOTICE),
+])
+def test_payment_date_decides_which_fraud_notice_is_shown(paid_on, notice):
+    assert post_answer(problem="FRAUD", paid_on=paid_on).json()["notices"] == [notice]
 
 
 @pytest.mark.parametrize("bank_type, is_shown", [("UCB", True), ("RCB", False), ("COMMERCIAL", False)])

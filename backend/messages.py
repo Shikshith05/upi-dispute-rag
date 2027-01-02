@@ -34,7 +34,14 @@ NEXT_STEPS = {
 NEW_FRAUD_RULES_START = date(2027, 1, 1)
 APPROVED_SCAM_NOTICE = (
     "If you approved the payment yourself because of a scam, RBI's rules do not clearly say "
-    "you are covered. Report it anyway and ask your bank."
+    "you are covered. Report it anyway and ask your bank. "
+    "If you were threatened or forced, RBI's definition of fraud includes this kind of payment. "
+    "What you get back still depends on the rules below."
+)
+# The older fraud rules only speak of "unauthorised" transactions.
+OLD_FRAUD_RULES_NOTICE = (
+    "These rules are about payments you did not authorise. If you approved the payment yourself, "
+    "they may not cover you. Report it anyway and ask your bank."
 )
 # From to_check in the two Ombudsman rules.
 SMALL_UCB_NOTICE = (
@@ -46,8 +53,9 @@ SMALL_UCB_NOTICE = (
 def find_notices(problem, bank_type, paid_on):
     """Return the limits of the rules that this user should know about."""
     notices = []
-    if problem == "FRAUD" and paid_on >= NEW_FRAUD_RULES_START:
-        notices.append(APPROVED_SCAM_NOTICE)
+    if problem == "FRAUD":
+        is_new = paid_on >= NEW_FRAUD_RULES_START
+        notices.append(APPROVED_SCAM_NOTICE if is_new else OLD_FRAUD_RULES_NOTICE)
     if problem == "BANK_NOT_RESPONDING" and bank_type == "UCB":
         notices.append(SMALL_UCB_NOTICE)
     return notices
