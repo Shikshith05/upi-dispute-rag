@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from calculate import DAYS_ALLOWED, compensation, compensation_note
-from search import MIN_SCORE, TOP_K, find_rules, load_chunks
+from search import TOP_K, find_rules, is_weak_match, load_chunks
 
 CHUNKS_PATH = Path(__file__).parent / "chunks.jsonl"
 
@@ -63,7 +63,7 @@ def ask_ombudsman_date(today):
 
 def print_rule(chunk, score):
     """Print one rule with its score, dates and source."""
-    print(f"\n[{chunk['id']}] score {score:.2f}")
+    print(f"\n[{chunk['id']}] meaning score {score:.2f}")
     print(f"  In simple words: {chunk['summary']}")
     print(f"  Official text: {chunk['text']}")
     print(f"  Active: {chunk['start']} to {chunk['end'] or 'now'}")
@@ -73,8 +73,7 @@ def print_rule(chunk, score):
 
 def print_results(results):
     """Print the best matches first, then the other rules that also applied."""
-    best_score = results[0][1]
-    if best_score < MIN_SCORE:
+    if is_weak_match(results):
         print("\nWarning: weak match. Check that these rules fit your question.")
 
     print("\n=== BEST MATCHES ===")
