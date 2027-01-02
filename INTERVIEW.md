@@ -376,3 +376,11 @@ return True
 An ML interviewer will rarely ask about this. Know one thing: `App.jsx` keeps the current screen in `useState` and shows one of four components: problem, fraud warning, details, answer. The fraud warning comes before any form, because in a fraud the first minutes matter most.
 
 **What can go wrong.** It is only in English. It was tested in Edge at phone size, not on a real phone or with a real screen reader.
+
+---
+
+# Stage 8: Docker
+
+## 15. Dockerfile: SKIP
+
+One container holds the Python server, the model and the built front end. The model is downloaded while the image is built, so the server does not need Hugging Face when it starts. The image has **not been built or tested yet**, so do not say that it was deployed.

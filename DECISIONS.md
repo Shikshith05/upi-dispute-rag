@@ -93,3 +93,10 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **No extra front-end libraries:** no router and no state library. `App.jsx` remembers which screen is open.
 - **Browser check:** `playwright-core` drives the Microsoft Edge that is already installed. No browser was downloaded.
 - **npm's cache** was kept inside the project during installation and then deleted.
+
+## Stage 8: finish
+
+- **The Docker image was not built.** Docker is installed, but a build writes several GB outside this folder, and you asked me to stay inside it.
+- **One container** serves both the API and the built front end, so no CORS settings are needed.
+- **`requirements.txt` was made on Windows.** It includes `colorama`, which Linux does not need but can install.
+- **Exercises were checked:** for each one, the function was emptied in a temporary copy, and its tests failed as they should.
