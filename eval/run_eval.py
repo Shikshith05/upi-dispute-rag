@@ -1,4 +1,4 @@
-"""Compare four ways to search: keyword, meaning, hybrid, and hybrid with filters.
+"""Compare keyword, meaning and hybrid search, with and without the filters.
 
 Run: python eval/run_eval.py [questions file]
 """
@@ -13,10 +13,17 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT))
 
-from search import find_rules, load_chunks, rank_by_keywords, rank_by_meaning, rank_hybrid
+from search import (
+    filter_chunks,
+    find_rules,
+    load_chunks,
+    rank_by_keywords,
+    rank_by_meaning,
+    rank_hybrid,
+)
 
 QUESTIONS_PATH = PROJECT / "eval" / "questions.jsonl"
-TIMES_PER_QUESTION = 20  # each search is timed this many times
+TIMES_PER_QUESTION = 10  # each search is timed this many times
 
 
 def load_questions(path):
@@ -37,12 +44,10 @@ def check_questions(questions, chunks):
             raise ValueError(f"Wrong expected_ids in question: {question['question']}")
 
 
-def search_with_filters(question, chunks):
-    """Run the same search as the app."""
+def get_filter_values(question):
+    """Return the problem, bank type, payment date and Ombudsman date of a question."""
     complained_on = question["complained_on"]
-    return find_rules(
-        chunks,
-        question["question"],
+    return (
         question["problem"],
         question["bank_type"],
         date.fromisoformat(question["paid_on"]),
@@ -50,11 +55,36 @@ def search_with_filters(question, chunks):
     )
 
 
+def keep_all_filters(question, chunks):
+    """Keep rules for this problem, bank type and date, as the app does."""
+    return filter_chunks(chunks, *get_filter_values(question))
+
+
+def keep_problem_and_bank(question, chunks):
+    """Keep rules for this problem and bank type, from any date."""
+    problem, bank_type, _, _ = get_filter_values(question)
+    return [c for c in chunks if c["problem"] == problem and bank_type in c["bank_types"]]
+
+
+def search_like_the_app(question, chunks):
+    """Run exactly the search that the app runs."""
+    return find_rules(chunks, question["question"], *get_filter_values(question))
+
+
 METHODS = {
     "keyword only": lambda q, chunks: rank_by_keywords(q["question"], chunks, chunks),
     "meaning only": lambda q, chunks: rank_by_meaning(q["question"], chunks),
     "hybrid": lambda q, chunks: rank_hybrid(q["question"], chunks, chunks),
-    "hybrid + filters": search_with_filters,
+    "keyword + filters": lambda q, chunks: rank_by_keywords(
+        q["question"], keep_all_filters(q, chunks), chunks
+    ),
+    "meaning + filters": lambda q, chunks: rank_by_meaning(
+        q["question"], keep_all_filters(q, chunks)
+    ),
+    "hybrid + problem and bank filters, no date": lambda q, chunks: rank_hybrid(
+        q["question"], keep_problem_and_bank(q, chunks), chunks
+    ),
+    "hybrid + filters": search_like_the_app,
 }
 
 
@@ -110,10 +140,10 @@ def as_percent(value):
 
 def print_table(results):
     """Print one line for each search method."""
-    print(f"{'Method':<18}{'Recall@1':>10}{'Recall@3':>10}{'Dates correct':>15}{'p95 time':>12}")
+    print(f"{'Method':<44}{'Recall@1':>10}{'Recall@3':>10}{'Dates correct':>15}{'p95 time':>12}")
     for name, scores in results.items():
         print(
-            f"{name:<18}{as_percent(scores['recall_1']):>10}{as_percent(scores['recall_3']):>10}"
+            f"{name:<44}{as_percent(scores['recall_1']):>10}{as_percent(scores['recall_3']):>10}"
             f"{as_percent(scores['dates_correct']):>15}{scores['p95_ms']:>9.1f} ms"
         )
 

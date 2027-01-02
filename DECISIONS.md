@@ -100,3 +100,11 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **One container** serves both the API and the built front end, so no CORS settings are needed.
 - **`requirements.txt` was made on Windows.** It includes `colorama`, which Linux does not need but can install.
 - **Exercises were checked:** for each one, the function was emptied in a temporary copy, and its tests failed as they should.
+
+## Follow-up fixes
+
+### Evaluation
+
+- **Three rows were added,** and the four old rows were kept. Before, "hybrid + filters" had no filtered row to compare with, so nobody could tell if the merge or the filters helped.
+- **Each search is now timed 10 times instead of 20,** because there are seven rows. With 30 questions, that is still 300 times per row.
+- **"keyword + filters" can return fewer rules** than the other filtered rows, because rules with no shared word are left out. That is how keyword search works in the app too.

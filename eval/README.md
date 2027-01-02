@@ -43,6 +43,14 @@ python eval/run_eval.py eval/dev_questions.jsonl   # AI-written, for checking th
 - **Date questions correct**: for date questions, the share where the rule in 1st place is a right one. An old version of the rule counts as wrong.
 - **p95 time**: 95% of searches were faster than this. Loading the model is not included.
 
-The first three methods search all 23 rules. Only the last one uses the problem, bank type and date.
+## The seven rows
+
+| Row | Rules it searches |
+|---|---|
+| keyword only, meaning only, hybrid | All 23 rules |
+| keyword + filters, meaning + filters, hybrid + filters | Rules for this problem, bank type and date |
+| hybrid + problem and bank filters, no date | Rules for this problem and bank type, old and new |
+
+"hybrid + filters" is what the app does. What each comparison shows is in INTERVIEW.md, part 11.
 
 Recall@5 is not reported. The filters leave 5 rules or fewer, so it would always look perfect.

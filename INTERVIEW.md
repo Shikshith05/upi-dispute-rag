@@ -277,11 +277,24 @@ safe_text = mask_private_details(user_text).replace("<", " ").replace(">", " ")
 
 ## 11. How we measure the search: MUST KNOW
 
-**What it does.** For each test question, we know the right rule. We run four kinds of search and count how often the right rule is 1st, or in the first 3. We also count how often the right *version* of a rule wins, and measure the time.
+**What it does.** For each test question, we know the right rule. We run seven kinds of search and count how often the right rule is 1st, or in the first 3. We also count how often the right *version* of a rule wins, and measure the time.
 
-**Why this way.** Without numbers, "hybrid is better" is only an opinion. We compare four methods to see what each piece adds. We could also measure the LLM's answers, for example with a tool such as RAGAS, but there is no LLM key yet.
+**Why this way.** Without numbers, "hybrid is better" is only an opinion. We change one piece at a time, so a difference comes from that piece. We could also measure the LLM's answers, for example with a tool such as RAGAS, but there is no LLM key yet.
 
 **Example.** One AI-written question is "I told a fake customer care person my OTP", once with a payment on 2026-12-31 and once on 2027-01-01. The words are the same, but the right answers are different: `fraud-customer-negligence-2025` and `fraud-customer-negligence-2027`. Only the date filter can get both right.
+
+**What each comparison proves:**
+
+| Compare | One thing changes | What a difference proves |
+|---|---|---|
+| keyword + filters, meaning + filters, **hybrid + filters** | How we rank | Whether merging is worth it *in the app*. If hybrid is not better than both, BM25 and RRF are not earning their place. This is the most important comparison. |
+| hybrid + problem and bank filters, no date, **hybrid + filters** | The date filter | What the date filter adds by itself. Look at "Dates correct". |
+| hybrid, **hybrid + problem and bank filters, no date** | The problem and bank choice | How much the user's own choices help, before dates are used. |
+| keyword only, meaning only, **hybrid** | How we rank, with no help from filters | How good the ranking is when it must choose from all 23 rules. This is a harder test than the app faces. |
+
+Do not compare "meaning only" with "hybrid + filters" and say "hybrid is better". Two things changed, so you cannot know which one helped.
+
+"Proves" needs enough questions. With 30 questions, one question is worth about 3 points, so a small gap may be luck.
 
 **The code that matters** (`eval/run_eval.py`):
 
@@ -300,7 +313,7 @@ def percentile_95(values):
 - For p95, we sort the times and take the one 95% of the way along. An average would hide slow searches.
 - `- 1` is there because Python counts from 0.
 
-**What can go wrong.** **There are no real results yet.** The 10 questions in the project were written by the same AI that wrote the summaries, so they only test the script. Do not quote their scores. We skip Recall@5 because the filters leave 5 rules or fewer, so it would always look perfect. For the same reason, Recall@3 is easy for the filtered method. Look at Recall@1 first.
+**What can go wrong.** **There are no real results yet.** The 10 questions in the project were written by the same AI that wrote the summaries, so they only test the script. Do not quote their scores. We skip Recall@5 because the filters leave 5 rules or fewer, so it would always look perfect. For the same reason, Recall@3 is easy for the methods with filters. Look at Recall@1 first. The filters also use the right problem and bank type from the question file. Real users may choose wrongly, so real results can be worse.
 
 ---
 
