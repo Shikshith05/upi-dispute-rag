@@ -50,8 +50,11 @@ def is_valid_on(chunk, day):
 **The code that matters** (`calculate.py`):
 
 ```python
-due_date = paid_on + timedelta(days=DAYS_ALLOWED[problem])
-late_days = (last_day - due_date).days
+def get_due_date(problem, paid_on):
+    return paid_on + timedelta(days=DAYS_ALLOWED[problem])
+
+# at the end of compensation():
+late_days = (last_day - get_due_date(problem, paid_on)).days
 return max(0, late_days) * RUPEES_PER_DAY
 ```
 
@@ -298,3 +301,68 @@ def percentile_95(values):
 - `- 1` is there because Python counts from 0.
 
 **What can go wrong.** **There are no real results yet.** The 10 questions in the project were written by the same AI that wrote the summaries, so they only test the script. Do not quote their scores. We skip Recall@5 because the filters leave 5 rules or fewer, so it would always look perfect. For the same reason, Recall@3 is easy for the filtered method. Look at Recall@1 first.
+
+---
+
+# Stage 6: API
+
+## 12. One request from start to end (RAG): MUST KNOW
+
+**What it does.** RAG means: first *retrieve* the right text, then let the LLM *generate* an answer from it. Here is the whole path:
+
+1. The user picks a problem, a bank type and dates.
+2. The date filter removes rules that do not apply.
+3. Hybrid search puts the best rule first.
+4. Plain Python works out the amount.
+5. The LLM explains the top 3 rules.
+6. Code checks the reply. If it fails, the user sees the rules and the amount only.
+
+**Why this way.** An LLM alone may mix old and new RBI rules, or invent one. Fine-tuning a model would teach it a style, but the facts would go out of date. With RAG, we update one line in `chunks.jsonl`. We did not use LangChain, because each step is a short function that we can test and explain.
+
+**Example.** Friend did not get the money, commercial bank, paid on 2026-12-28, today is 2027-01-02:
+- Filter: only `p2p-2026` is left.
+- Amount: due on 29 December, 4 days late, ₹400.
+- No LLM key, so the explanation is empty and its status is `no_key`. The rule and ₹400 are still shown.
+
+**The code that matters** (`answer.py`, shortened):
+
+```python
+results = find_rules(chunks, question, problem, bank_type, paid_on, complained_on)
+rules = [rule for rule, _ in results]
+money = work_out_compensation(problem, paid_on, returned_on, today) if rules else None
+if rules:
+    explanation, status = explain(question, rules[:TOP_K], money and money["amount"])
+```
+
+- `find_rules` filters first, then ranks.
+- `[rule for rule, _ in results]` keeps the rules and drops the scores.
+- `if rules else None` : no rule means no amount.
+- `rules[:TOP_K]` : only the best 3 rules go to the LLM.
+- `money and money["amount"]` gives `None` if there is no amount, for example for fraud.
+
+**What can go wrong.** If retrieval gives the wrong rule, the LLM explains the wrong rule well, and every check passes. So the filter and the search matter more than the LLM.
+
+## 13. API checks and rate limit: GOOD TO KNOW
+
+**What it does.** FastAPI checks every input and returns a clear message. Each address can send 30 requests a minute.
+
+**Why this way.** Pydantic checks types and allowed values from a short class. The rate limit protects the LLM bill. We could have kept the counts in Redis, which works across many servers, but we have one server.
+
+**Example.** A payment date of 2027-01-03, sent on 2027-01-02, gives error 422: "The payment date cannot be in the future."
+
+**The code that matters** (`rate_limit.py`):
+
+```python
+forget_old_requests(now)
+times = recent_requests.setdefault(address, [])
+if len(times) >= MAX_REQUESTS:
+    return False
+times.append(now)
+return True
+```
+
+- `forget_old_requests` drops everything older than 60 seconds.
+- `setdefault` gets this address's list, or starts an empty one.
+- If there are already 30, we refuse. If not, we remember this request and allow it.
+
+**What can go wrong.** The counts are lost on restart. With two servers, each one counts alone. Behind a proxy, all users may look like one address.

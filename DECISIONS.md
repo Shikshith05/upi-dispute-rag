@@ -70,3 +70,15 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **The first three methods search all 23 rules** and do not get the problem, bank type or date. Only the last one does, as in the app. That shows what the filters add.
 - **Old and new versions of a rule tie** when the summaries are the same. Without filters, the one that comes first in the file wins, which is the older one. So the first three methods are nearly guessing on date questions, and that is the point of the comparison.
 - **Each search is timed 20 times** after the model is loaded, so p95 is not decided by one slow moment.
+
+## Stage 6: API
+
+- **`/api/analyze` reads the SMS** and returns only the amount, date and reference. **`/api/answer` does the rest.** This way the SMS is sent once and is never mixed with the rules or the LLM.
+- **No rule, no amount.** If no rule covers the date, no compensation is shown. The ₹100 comes from a rule, so it needs one.
+- **"Today" is today in India**, even if the server runs elsewhere.
+- **Rate limit:** 30 requests per minute for each address, kept in memory. It resets on restart, and behind a proxy all users may share one address.
+- **Error messages never repeat the input**, because it could be a private SMS. FastAPI repeats it by default.
+- **Next steps and the complaint letter are fixed texts**, not LLM text, so they are always safe to copy. The fraud letter does not say who is at fault, because the user may have shared an OTP.
+- **The 1930 helpline, cybercrime.gov.in, cms.rbi.org.in and 14448** were checked against the RBI documents.
+- **`ask.py` (command line) still works**, without the LLM, SMS or complaint letter.
+- **A warning about `httpx2`** appears in the tests. It comes from FastAPI's test tool and does not affect the app.
