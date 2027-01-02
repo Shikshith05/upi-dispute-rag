@@ -90,6 +90,8 @@ def print_answer(answer):
         print("No RBI rule in our data matches this problem, bank type and date.")
         return
     print_rules(answer["rules"], answer["weak_match"])
+    for notice in answer["notices"]:
+        print(f"\nPlease note: {notice}")
     print_amount(answer["compensation"])
     if answer["explanation"]:
         print("\n=== EXPLANATION (written by AI, check the rules above) ===")

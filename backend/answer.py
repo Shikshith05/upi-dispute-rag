@@ -8,7 +8,7 @@ from calculate import (
     get_due_date,
 )
 from explain import explain
-from messages import NEXT_STEPS, write_complaint
+from messages import NEXT_STEPS, find_notices, write_complaint
 from options import PROBLEMS
 from search import find_rules, is_weak_match
 
@@ -70,6 +70,7 @@ def build_answer(chunks, problem, bank_type, paid_on, today, returned_on=None,
     return {
         "rules": [{**show_rule(rule), "score": score} for rule, score in results],
         "weak_match": bool(results) and is_weak_match(results),
+        "notices": find_notices(problem, bank_type, paid_on) if rules else [],
         "compensation": money,
         "explanation": explanation,
         "explanation_status": status,

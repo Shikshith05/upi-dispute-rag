@@ -134,6 +134,11 @@ export default function AnswerScreen({ problem, answer, onBack, onStartAgain }) 
           These rules are not very close to what you wrote. Check that they fit.
         </p>
       )}
+      {answer.notices.map((notice) => (
+        <p key={notice} className="note">
+          {notice}
+        </p>
+      ))}
       {answer.compensation && <PossibleAmount compensation={answer.compensation} />}
 
       {hasRules && (

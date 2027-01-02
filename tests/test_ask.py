@@ -71,3 +71,8 @@ def test_whole_app_says_when_no_rule_matches(monkeypatch, capsys):
 def test_whole_app_explains_wrong_dates(monkeypatch, capsys):
     output = run_app(monkeypatch, capsys, ["1", "1", "2026-12-20", "2026-12-19", "no money"])
     assert "return date cannot be before the payment date" in output
+
+
+def test_whole_app_prints_the_approved_scam_notice(monkeypatch, capsys):
+    output = run_app(monkeypatch, capsys, ["3", "1", "2027-01-01", "I was tricked"])
+    assert "Please note: If you approved the payment yourself because of a scam" in output

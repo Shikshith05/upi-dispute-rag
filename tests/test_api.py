@@ -201,3 +201,35 @@ def test_llm_gets_every_filtered_rule_and_may_cite_the_last_one(monkeypatch):
     assert all(f"[{rule_id}]" in prompts[0] for rule_id in rule_ids(response))
     assert rule_ids(response)[-1] in response.json()["explanation"]
     assert response.json()["explanation_status"] == "ok"
+
+
+# Notices about the limits of the rules
+
+
+@pytest.mark.parametrize("paid_on, is_shown", [("2026-12-31", False), ("2027-01-01", True)])
+def test_approved_scam_notice_starts_with_the_2027_fraud_rules(paid_on, is_shown):
+    notices = post_answer(problem="FRAUD", paid_on=paid_on).json()["notices"]
+    assert notices == ([
+        "If you approved the payment yourself because of a scam, RBI's rules do not clearly say "
+        "you are covered. Report it anyway and ask your bank."
+    ] if is_shown else [])
+
+
+@pytest.mark.parametrize("bank_type, is_shown", [("UCB", True), ("RCB", False), ("COMMERCIAL", False)])
+def test_urban_cooperative_banks_get_the_50_crore_notice(bank_type, is_shown):
+    notices = post_answer(problem="BANK_NOT_RESPONDING", bank_type=bank_type).json()["notices"]
+    assert len(notices) == is_shown
+    if is_shown:
+        assert "deposits of Rs.50 crore or more" in notices[0]
+
+
+def test_old_ombudsman_rule_also_has_the_50_crore_notice():
+    response = post_answer(
+        problem="BANK_NOT_RESPONDING", bank_type="UCB", paid_on="2026-03-01", complained_on="2026-06-30"
+    )
+    assert rule_ids(response) == ["ombudsman-2021"]
+    assert len(response.json()["notices"]) == 1
+
+
+def test_failed_payment_has_no_notice():
+    assert post_answer(bank_type="UCB").json()["notices"] == []

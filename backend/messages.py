@@ -1,4 +1,6 @@
-"""Fixed texts: the next steps and the complaint letter. No LLM writes these."""
+"""Fixed texts: the next steps, notices and the complaint letter. No LLM writes these."""
+
+from datetime import date
 
 NEXT_STEPS = {
     "P2P_NOT_CREDITED": [
@@ -26,6 +28,29 @@ NEXT_STEPS = {
         "For help with the form, call RBI on 14448.",
     ],
 }
+
+# RBI notification 13543, para 4(15A), covers a payment the customer approved "under coercion
+# or duress". It does not mention a customer who approved a payment because of a lie.
+NEW_FRAUD_RULES_START = date(2027, 1, 1)
+APPROVED_SCAM_NOTICE = (
+    "If you approved the payment yourself because of a scam, RBI's rules do not clearly say "
+    "you are covered. Report it anyway and ask your bank."
+)
+# From to_check in the two Ombudsman rules.
+SMALL_UCB_NOTICE = (
+    "Only urban co-operative banks with deposits of Rs.50 crore or more are covered by the "
+    "RBI Ombudsman. Ask your bank if it is covered."
+)
+
+
+def find_notices(problem, bank_type, paid_on):
+    """Return the limits of the rules that this user should know about."""
+    notices = []
+    if problem == "FRAUD" and paid_on >= NEW_FRAUD_RULES_START:
+        notices.append(APPROVED_SCAM_NOTICE)
+    if problem == "BANK_NOT_RESPONDING" and bank_type == "UCB":
+        notices.append(SMALL_UCB_NOTICE)
+    return notices
 
 
 def format_date(day):
