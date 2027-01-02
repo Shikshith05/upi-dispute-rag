@@ -3,7 +3,7 @@
 from datetime import date
 from pathlib import Path
 
-from search import embed_summary, find_rules, load_chunks, load_model
+from search import embed_summary, find_rules, load_chunks, load_model, rank_by_meaning
 
 CHUNKS = load_chunks(Path(__file__).parent.parent / "chunks.jsonl")
 NEW_YEAR = date(2027, 1, 1)
@@ -26,3 +26,18 @@ def test_model_is_loaded_once_and_rule_vectors_are_reused():
     assert load_model() is load_model()
     first = embed_summary(CHUNKS[0]["summary"])
     assert embed_summary(CHUNKS[0]["summary"]) is first
+
+
+def test_meaning_scores_are_sorted_cosine_similarities():
+    pairs = rank_by_meaning("I shared my OTP", CHUNKS)
+    scores = [score for _, score in pairs]
+    assert len(pairs) == len(CHUNKS)
+    assert scores == sorted(scores, reverse=True)
+    assert all(-1 <= score <= 1 for score in scores)
+
+
+def test_a_rule_is_most_similar_to_itself():
+    rule = CHUNKS[-1]
+    best_rule, score = rank_by_meaning(rule["summary"], CHUNKS)[0]
+    assert best_rule["id"] == rule["id"]
+    assert score > 0.99
