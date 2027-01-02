@@ -14,6 +14,11 @@ PERSON_TO_PERSON_NOTE = (
 )
 
 
+def get_due_date(problem, paid_on):
+    """Return the last day the money can come back without being late."""
+    return paid_on + timedelta(days=DAYS_ALLOWED[problem])
+
+
 def compensation(problem, paid_on, returned_on, today):
     """Return the compensation in rupees. Use returned_on=None if not returned yet."""
     if problem not in DAYS_ALLOWED:
@@ -28,8 +33,7 @@ def compensation(problem, paid_on, returned_on, today):
             raise ValueError("The return date cannot be before the payment date.")
         last_day = returned_on
 
-    due_date = paid_on + timedelta(days=DAYS_ALLOWED[problem])
-    late_days = (last_day - due_date).days
+    late_days = (last_day - get_due_date(problem, paid_on)).days
     return max(0, late_days) * RUPEES_PER_DAY
 
 

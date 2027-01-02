@@ -1,0 +1,89 @@
+"""Fixed texts: the next steps and the complaint letter. No LLM writes these."""
+
+NEXT_STEPS = {
+    "P2P_NOT_CREDITED": [
+        "Ask your friend to check their bank statement, not only the UPI app.",
+        "Open the payment in your UPI app and raise a dispute. Note the complaint number.",
+        "Complain to your bank in writing. Give the payment date and the UPI reference.",
+        "If the bank does not reply within 30 days, or its reply does not help, complain to the RBI Ombudsman at https://cms.rbi.org.in.",
+    ],
+    "P2M_NOT_CONFIRMED": [
+        "Ask the shop to check its payment records, and keep its answer or bill.",
+        "Open the payment in your UPI app and raise a dispute. Note the complaint number.",
+        "If the money is not back after 5 days, complain to your bank in writing. Give the payment date and the UPI reference.",
+        "If the bank does not reply within 30 days, or its reply does not help, complain to the RBI Ombudsman at https://cms.rbi.org.in.",
+    ],
+    "FRAUD": [
+        "Call 1930 (National Cyber Crime Helpline) now.",
+        "Call your bank now, using the number on your card or its official website. Ask it to stop more payments.",
+        "Report the fraud at https://cybercrime.gov.in and keep the complaint number.",
+        "Send the bank a written complaint. Keep every message and screenshot.",
+    ],
+    "BANK_NOT_RESPONDING": [
+        "Find proof of your complaint to the bank, such as an email or a complaint number. The Ombudsman needs it.",
+        "Check that 30 days have passed since the bank got your complaint, or that you have the bank's reply.",
+        "Complain to the RBI Ombudsman at https://cms.rbi.org.in, within the time limit in the rule below.",
+        "For help with the form, call RBI on 14448.",
+    ],
+}
+
+
+def format_date(day):
+    """Return a date such as 5 January 2027."""
+    return f"{day.day} {day:%B %Y}"
+
+
+def describe_payment(paid_on, amount, reference):
+    """Return the payment details. Missing ones become blanks for the user to fill in."""
+    amount_text = f"₹{amount:,.2f}" if amount is not None else "[amount]"
+    return (
+        f"Payment date: {format_date(paid_on)}\n"
+        f"Amount: {amount_text}\n"
+        f"UPI reference: {reference or '[12-digit UPI reference]'}"
+    )
+
+
+def describe_late_payment(problem, returned_on, late_amount):
+    """Return what went wrong with a failed payment and what the user asks for."""
+    receiver = "the person I paid" if problem == "P2P_NOT_CREDITED" else "the shop"
+    lines = [f"My account was debited, but {receiver} did not receive this UPI payment."]
+    if returned_on is None:
+        lines.append("The money has not come back to my account. Please return it.")
+    else:
+        lines.append(f"The money came back only on {format_date(returned_on)}.")
+    if late_amount > 0:
+        lines.append(
+            f"Please also pay the compensation of ₹100 per day of delay under RBI's rules. "
+            f"By my count, this is ₹{late_amount}{' so far' if returned_on is None else ''}."
+        )
+    return " ".join(lines)
+
+
+def write_complaint(problem, paid_on, returned_on=None, amount=None, reference=None, late_amount=0):
+    """Return a complaint the user can copy, or None if there is nothing to complain about."""
+    if returned_on is not None and late_amount == 0:
+        return None
+
+    receiver, subject = "The Manager\n[Bank name]", "Failed UPI payment"
+    if problem == "FRAUD":
+        subject = "Report of a fraudulent UPI payment"
+        body = (
+            "I am reporting this payment as fraud. Please stop further payments from my account, "
+            "register this complaint, and send me the complaint number. "
+            "Please check who is liable under RBI's rules and return the money that is due to me."
+        )
+    elif problem == "BANK_NOT_RESPONDING":
+        receiver, subject = "The RBI Ombudsman", "Complaint against [bank name]"
+        body = (
+            "I complained to my bank about this payment on [date], complaint number [number]. "
+            "The bank [did not reply within 30 days / gave a reply that does not solve the problem]. "
+            "Please look into my complaint. Proof of my complaint to the bank is attached."
+        )
+    else:
+        body = describe_late_payment(problem, returned_on, late_amount)
+
+    return (
+        f"To: {receiver}\n\nSubject: {subject}\n\n{body}\n\n"
+        f"{describe_payment(paid_on, amount, reference)}\n\n"
+        f"Name: [your name]\nPhone: [your phone number]"
+    )

@@ -1,0 +1,45 @@
+"""Tests for the complaint letter."""
+
+from datetime import date
+
+from messages import NEXT_STEPS, write_complaint
+from options import PROBLEMS
+
+PAID = date(2027, 1, 5)
+
+
+def test_every_problem_has_next_steps():
+    assert set(NEXT_STEPS) == set(PROBLEMS)
+
+
+def test_missing_details_become_blanks():
+    complaint = write_complaint("P2P_NOT_CREDITED", PAID)
+    assert "[amount]" in complaint
+    assert "[12-digit UPI reference]" in complaint
+
+
+def test_money_not_back_asks_for_the_money():
+    complaint = write_complaint("P2P_NOT_CREDITED", PAID, late_amount=400)
+    assert "Please return it" in complaint
+    assert "₹400 so far" in complaint
+
+
+def test_money_back_late_asks_only_for_compensation():
+    complaint = write_complaint("P2M_NOT_CONFIRMED", PAID, returned_on=date(2027, 1, 12), late_amount=200)
+    assert "Please return it" not in complaint
+    assert "came back only on 12 January 2027" in complaint
+    assert "this is ₹200." in complaint
+
+
+def test_payment_that_is_not_late_yet_does_not_ask_for_compensation():
+    assert "compensation" not in write_complaint("P2P_NOT_CREDITED", PAID)
+
+
+def test_fraud_letter_does_not_claim_who_is_to_blame():
+    complaint = write_complaint("FRAUD", PAID)
+    assert "check who is liable" in complaint
+    assert "₹100" not in complaint
+
+
+def test_ignored_complaint_is_written_to_the_ombudsman():
+    assert write_complaint("BANK_NOT_RESPONDING", PAID).startswith("To: The RBI Ombudsman")
