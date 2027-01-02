@@ -7,11 +7,6 @@ DAYS_ALLOWED = {
     "P2P_NOT_CREDITED": 1,
     "P2M_NOT_CONFIRMED": 5,
 }
-PERSON_TO_PERSON_NOTE = (
-    "RBI's rules do not make clear who receives this money when you pay a person. "
-    "Paragraph 4.4(a) says the penalty goes to the beneficiary (the person you paid). "
-    "Paragraph 4.8 says it goes to the customer's account. Ask your bank who will get it."
-)
 
 
 def get_due_date(problem, paid_on):
@@ -37,11 +32,21 @@ def compensation(problem, paid_on, returned_on, today):
     return max(0, late_days) * RUPEES_PER_DAY
 
 
-def compensation_note(problem):
-    """Return a warning about who receives the money, or an empty string."""
-    if problem == "P2P_NOT_CREDITED":
-        return PERSON_TO_PERSON_NOTE
-    return ""
+def compensation_note(rule):
+    """Return a warning about who receives the money, or an empty string.
+
+    The paragraph numbers come from the rule that was used, because each RBI document has its own.
+    """
+    if rule["problem"] != "P2P_NOT_CREDITED":
+        return ""
+    beneficiary_para = f" ({rule['beneficiary_para']})" if "beneficiary_para" in rule else ""
+    customer_para = f" ({rule['customer_para']})" if "customer_para" in rule else ""
+    return (
+        "RBI's rules do not make clear who receives this money when you pay a person. "
+        f"One part{beneficiary_para} says the penalty goes to the beneficiary, the person you paid. "
+        f"Another part{customer_para} says it goes to the customer's account. "
+        "Ask your bank who will get it."
+    )
 
 
 def describe_calculation(amount):

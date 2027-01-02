@@ -7,6 +7,7 @@ import search
 from answer import work_out_compensation
 
 TODAY = date(2027, 1, 2)
+RULES = {rule["id"]: rule for rule in search.load_chunks(ask.CHUNKS_PATH)}
 
 
 def type_answers(monkeypatch, answers):
@@ -31,7 +32,7 @@ def test_future_date_is_asked_again(monkeypatch):
 
 
 def test_person_to_person_amount_says_who_gets_it_is_unclear(capsys):
-    ask.print_amount(work_out_compensation("P2P_NOT_CREDITED", date(2026, 12, 28), None, TODAY))
+    ask.print_amount(work_out_compensation(RULES["p2p-2026"], date(2026, 12, 28), None, TODAY))
     output = capsys.readouterr().out
     assert "POSSIBLE COMPENSATION" in output
     assert "Rs.400" in output
@@ -39,7 +40,7 @@ def test_person_to_person_amount_says_who_gets_it_is_unclear(capsys):
 
 
 def test_shop_amount_has_no_beneficiary_note(capsys):
-    ask.print_amount(work_out_compensation("P2M_NOT_CONFIRMED", date(2026, 12, 20), None, TODAY))
+    ask.print_amount(work_out_compensation(RULES["p2m-2019"], date(2026, 12, 20), None, TODAY))
     output = capsys.readouterr().out
     assert "Rs.800" in output
     assert "beneficiary" not in output

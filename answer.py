@@ -29,8 +29,9 @@ def show_rule(rule):
     return {field: rule[field] for field in RULE_FIELDS}
 
 
-def work_out_compensation(problem, paid_on, returned_on, today):
+def work_out_compensation(rule, paid_on, returned_on, today):
     """Return the possible amount with its details, or None if there is no daily rule."""
+    problem = rule["problem"]
     if problem not in DAYS_ALLOWED:
         return None
     return {
@@ -38,7 +39,7 @@ def work_out_compensation(problem, paid_on, returned_on, today):
         "due_date": get_due_date(problem, paid_on),
         "counted_to": returned_on or today,
         "still_counting": returned_on is None,
-        "note": compensation_note(problem),
+        "note": compensation_note(rule),
     }
 
 
@@ -53,7 +54,7 @@ def build_answer(chunks, problem, bank_type, paid_on, today, returned_on=None,
     rules = [rule for rule, _ in results]
 
     # The daily amount comes from a rule, so without a rule there is no amount.
-    money = work_out_compensation(problem, paid_on, returned_on, today) if rules else None
+    money = work_out_compensation(rules[0], paid_on, returned_on, today) if rules else None
     late_amount = money["amount"] if money else 0
 
     explanation, status = None, "no_rule_fits"
