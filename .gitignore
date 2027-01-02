@@ -15,3 +15,6 @@ torch_gpu/
 .tmp/
 frontend/node_modules/
 frontend/dist/
+
+# Personal study notes, kept only on this laptop
+study/
