@@ -74,25 +74,27 @@ async function checkShop(page) {
 }
 
 async function checkFraud(page) {
-  await openProblem(page, "I didn't make this payment");
+  await openProblem(page, "Fraud, or I was tricked");
   await page.getByRole("heading", { name: "Call 1930 and your bank now" }).waitFor();
   assert.equal(await page.locator("input, select, textarea").count(), 0, "No form before the warning");
   assert.equal(await page.getByRole("link", { name: "Call 1930" }).getAttribute("href"), "tel:1930");
   await savePicture(page, "4-fraud");
   await page.getByRole("button", { name: "I have called. Show my rights" }).click();
   await page.getByLabel("Type of bank").selectOption("COMMERCIAL");
-  await page.getByLabel("Payment date").fill(daysAgo(1));
+  await page.getByLabel("Payment date").fill("2027-01-01");
   await page.getByLabel("What happened? (optional)").fill("I told a caller my OTP and lost money");
   await showAnswer(page);
   await page.locator(".rule").first().getByText("you were careless").waitFor();
+  await page.getByText("If you approved the payment yourself because of a scam").waitFor();
   assert.equal(await page.getByText("Possible compensation", { exact: true }).count(), 0);
 }
 
 async function checkIgnoredComplaint(page) {
   await openProblem(page, "My complaint was ignored");
-  await page.getByLabel("Type of bank").selectOption("RRB");
+  await page.getByLabel("Type of bank").selectOption("UCB");
   await page.getByLabel("Payment date").fill(daysAgo(60));
   await showAnswer(page); // the Ombudsman date is left empty
+  await page.getByText("deposits of Rs.50 crore or more").waitFor();
   await page.getByText("You can complain to the RBI Ombudsman.").first().waitFor();
   assert.match(await page.locator("#complaint").inputValue(), /^To: The RBI Ombudsman/);
 }

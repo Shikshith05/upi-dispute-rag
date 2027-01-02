@@ -2,7 +2,7 @@
 export const PROBLEMS = [
   { key: "P2P_NOT_CREDITED", label: "My friend didn't get the money" },
   { key: "P2M_NOT_CONFIRMED", label: "The shop didn't get the payment" },
-  { key: "FRAUD", label: "I didn't make this payment" },
+  { key: "FRAUD", label: "Fraud, or I was tricked" },
   { key: "BANK_NOT_RESPONDING", label: "My complaint was ignored" },
 ];
 
