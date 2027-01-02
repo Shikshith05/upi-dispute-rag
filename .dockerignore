@@ -11,3 +11,5 @@ tests
 tests_model
 eval
 *.md
+.github
+study
