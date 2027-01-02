@@ -175,3 +175,15 @@ def test_every_rule_summary_passes_its_own_number_checks():
         reply = f"{rule['summary']} [{rule['id']}]"
         problem = find_problem_in_reply(reply, [rule], None)
         assert problem is None, f"{rule['id']}: {problem}"
+
+
+def test_known_limit_correct_numbers_with_a_wrong_meaning_pass():
+    """This reply is wrong, but the checks cannot see it. Sharing an OTP is carelessness, and the
+    cited rule is for failures outside the user's control. The id and the 5 days are both real.
+    """
+    rule = ALL_RULES["fraud-third-party-breach-2027"]
+    reply = (
+        "You shared your OTP, but you lose nothing if you report it within 5 calendar days "
+        "[fraud-third-party-breach-2027]."
+    )
+    assert find_problem_in_reply(reply, [rule], None) is None
