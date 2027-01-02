@@ -267,3 +267,34 @@ safe_text = mask_private_details(user_text).replace("<", " ").replace(">", " ")
 - The prompt then says that this block is data, not instructions.
 
 **What can go wrong.** An attack that only changes words, with no new amount, id or link, can pass. The damage is limited: the LLM has no tools and can change nothing, and only the person who typed the text sees the reply.
+
+---
+
+# Stage 5: evaluation
+
+## 11. How we measure the search: MUST KNOW
+
+**What it does.** For each test question, we know the right rule. We run four kinds of search and count how often the right rule is 1st, or in the first 3. We also count how often the right *version* of a rule wins, and measure the time.
+
+**Why this way.** Without numbers, "hybrid is better" is only an opinion. We compare four methods to see what each piece adds. We could also measure the LLM's answers, for example with a tool such as RAGAS, but there is no LLM key yet.
+
+**Example.** One AI-written question is "I told a fake customer care person my OTP", once with a payment on 2026-12-31 and once on 2027-01-01. The words are the same, but the right answers are different: `fraud-customer-negligence-2025` and `fraud-customer-negligence-2027`. Only the date filter can get both right.
+
+**The code that matters** (`eval/run_eval.py`):
+
+```python
+def recall_at(k, found_ids, expected_ids):
+    return len(set(found_ids[:k]) & set(expected_ids)) / len(expected_ids)
+
+def percentile_95(values):
+    ordered = sorted(values)
+    return ordered[math.ceil(0.95 * len(ordered)) - 1]
+```
+
+- `found_ids[:k]` is the first k results.
+- `&` between two sets keeps the ids that are in both.
+- Dividing by `len(expected_ids)` gives the share of right rules that we found.
+- For p95, we sort the times and take the one 95% of the way along. An average would hide slow searches.
+- `- 1` is there because Python counts from 0.
+
+**What can go wrong.** **There are no real results yet.** The 10 questions in the project were written by the same AI that wrote the summaries, so they only test the script. Do not quote their scores. We skip Recall@5 because the filters leave 5 rules or fewer, so it would always look perfect. For the same reason, Recall@3 is easy for the filtered method. Look at Recall@1 first.

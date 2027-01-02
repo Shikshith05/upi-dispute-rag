@@ -62,3 +62,11 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **A rejected reply is not retried.** The rules and the amount are shown instead, so the user always gets an answer.
 - **The payment amount is not sent to the LLM.** If the LLM repeats an amount from the user's own text, the check rejects it. That is a harmless false alarm.
 - **Only the summaries are sent**, not RBI's long text. The check accepts amounts from either.
+
+## Stage 5: evaluation
+
+- **`eval/questions.jsonl` is empty.** The instructions are in `eval/README.md`, because a JSONL file has no standard way to hold comments.
+- **The 10 questions in `dev_questions.jsonl` are AI-written** and only check that the script runs. Their scores are not in the README, and should not go on a CV.
+- **The first three methods search all 23 rules** and do not get the problem, bank type or date. Only the last one does, as in the app. That shows what the filters add.
+- **Old and new versions of a rule tie** when the summaries are the same. Without filters, the one that comes first in the file wins, which is the older one. So the first three methods are nearly guessing on date questions, and that is the point of the comparison.
+- **Each search is timed 20 times** after the model is loaded, so p95 is not decided by one slow moment.
