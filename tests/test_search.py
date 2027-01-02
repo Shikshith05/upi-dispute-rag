@@ -4,9 +4,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from search import filter_chunks, find_rules, load_chunks
 
-CHUNKS_PATH = Path(__file__).parent.parent / "chunks.jsonl"
+CHUNKS_PATH = Path(__file__).parent.parent / "backend" / "chunks.jsonl"
 CHUNKS = load_chunks(CHUNKS_PATH)
 
 
@@ -69,3 +71,9 @@ def test_no_matching_rules_returns_empty_list_without_loading_model():
     )
     assert results == []
     assert "sentence_transformers" not in sys.modules
+
+
+def test_unknown_date_basis_gives_error():
+    rule = {**CHUNKS[0], "date_basis": "birthday"}
+    with pytest.raises(ValueError, match="date_basis"):
+        filter_chunks([rule], "P2P_NOT_CREDITED", "COMMERCIAL", date(2026, 1, 1))

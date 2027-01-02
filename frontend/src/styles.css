@@ -1,0 +1,317 @@
+:root {
+  --background: #e4f1ef;
+  --text: #0c2b2c;
+  --main: #0b5d5e;
+  --soft: #f1f8f7;
+  --line: #7d9c9b;
+  --quiet-text: #47605f;
+  --danger: #a31919;
+  --danger-soft: #fdeeee;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header {
+  padding: 0.5rem 0.5rem 1rem;
+  color: var(--main);
+  font-weight: 700;
+}
+
+.card {
+  padding: 1.5rem;
+  border-radius: 28px;
+  background: #ffffff;
+}
+
+footer {
+  padding: 1rem 0.5rem;
+  font-size: 0.9375rem;
+}
+
+footer p {
+  margin: 0 0 0.25rem;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1875rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--main);
+  font-weight: 600;
+}
+
+/* Buttons */
+
+button,
+.button {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--main);
+  border-radius: 16px;
+  background: var(--main);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  filter: brightness(1.12);
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.secondary,
+.choice {
+  background: #ffffff;
+  color: var(--main);
+}
+
+.plain {
+  border-color: transparent;
+  background: transparent;
+  color: var(--main);
+}
+
+.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.choice {
+  min-height: 72px;
+  color: var(--text);
+  font-size: 1.125rem;
+  text-align: left;
+}
+
+.secondary:hover,
+.choice:hover,
+.plain:hover {
+  filter: none;
+  background: var(--soft);
+}
+
+:focus-visible {
+  outline: 3px solid #e08a00;
+  outline-offset: 2px;
+}
+
+/* Form */
+
+.field {
+  margin-bottom: 1.25rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin-bottom: 0.5rem;
+  color: var(--quiet-text);
+  font-size: 0.9375rem;
+}
+
+input[type="date"],
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  margin-bottom: 1.25rem;
+}
+
+.check input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--main);
+}
+
+/* Messages */
+
+.error {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.found {
+  margin: 0.5rem 0 0;
+  color: var(--main);
+  font-weight: 600;
+}
+
+.found:empty {
+  display: none;
+}
+
+.note {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.urgent {
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: var(--danger-soft);
+}
+
+.urgent h1 {
+  margin-bottom: 0.75rem;
+  color: var(--danger);
+}
+
+.urgent p:last-child {
+  margin-bottom: 0;
+}
+
+.urgent.small {
+  padding: 0.75rem 1rem;
+}
+
+/* Answer */
+
+.answer section {
+  margin-bottom: 1.75rem;
+}
+
+.amount {
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: var(--background);
+}
+
+.amount p:last-child {
+  margin-bottom: 0;
+}
+
+.amount .note {
+  background: #ffffff;
+}
+
+.big {
+  margin-bottom: 0.25rem;
+  color: var(--main);
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin-bottom: 0.5rem;
+  padding-left: 0.25rem;
+}
+
+.rule {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+details {
+  margin-bottom: 0.75rem;
+}
+
+summary {
+  min-height: 48px;
+  padding: 0.625rem 0;
+  color: var(--main);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+blockquote {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+/* Only for screen readers */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 40rem) {
+  .page {
+    padding: 2.5rem 1rem;
+  }
+
+  .card {
+    padding: 2.25rem;
+  }
+}

@@ -10,3 +10,11 @@ __pycache__/
 venv/
 env/
 torch_gpu/
+
+# Temporary files and front-end packages
+.tmp/
+frontend/node_modules/
+frontend/dist/
+
+# Personal study notes, kept only on this laptop
+study/
