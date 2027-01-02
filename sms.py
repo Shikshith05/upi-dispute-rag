@@ -25,6 +25,18 @@ LABELLED_REFERENCE = re.compile(
 ANY_12_DIGITS = re.compile(r"(?<![\d+])(\d{12})(?!\d)")
 INDIAN_PHONE = re.compile(r"91[6-9]\d{9}")
 
+MONEY_OUT = r"debit(?:ed)?|sent|paid|spent|withdrawn|transferred"
+MONEY_IN = r"credited|credit(?!\s+card)|received|deposited"
+MONEY_DIRECTION = re.compile(rf"\b(?:({MONEY_OUT})|({MONEY_IN}))\b", re.I)
+# "will be reversed" is a promise in a payment SMS. The money has not come back yet.
+MONEY_BACK = re.compile(
+    r"(?<!will be )(?<!will be auto-)(?<!shall be )\b(?:refund(?:ed)?|reversed|reversal|returned)\b", re.I
+)
+NOT_A_PAYMENT = (
+    "This SMS is about money coming into your account, not about your payment. "
+    "Paste the SMS about the payment, or fill in the payment date yourself."
+)
+
 
 def find_amount(sms):
     """Return the first rupee amount that is not an account balance, or None."""
@@ -75,8 +87,25 @@ def find_reference(sms):
     return None
 
 
+def is_money_coming_in(sms):
+    """Return True for a refund, a reversal or a credit to the user's account.
+
+    The first word decides. "Debited... RAMESH credited" is a payment, because the user's
+    account comes first and was debited.
+    """
+    if MONEY_BACK.search(sms):
+        return True
+    first = MONEY_DIRECTION.search(sms)
+    return first is not None and first.group(2) is not None
+
+
 def read_sms(sms):
-    """Return the amount, date and reference found in the SMS. Missing ones are None."""
+    """Return the amount, date and reference found in the SMS. Missing ones are None.
+
+    If money came in, nothing is filled in, and a message says why.
+    """
+    if is_money_coming_in(sms):
+        return {"amount": None, "paid_on": None, "reference": None, "message": NOT_A_PAYMENT}
     return {
         "amount": find_amount(sms),
         "paid_on": find_date(sms),

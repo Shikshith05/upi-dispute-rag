@@ -4,7 +4,15 @@ from datetime import date
 
 import pytest
 
-from sms import find_amount, find_date, find_reference, mask_private_details, read_sms
+from sms import (
+    NOT_A_PAYMENT,
+    find_amount,
+    find_date,
+    find_reference,
+    is_money_coming_in,
+    mask_private_details,
+    read_sms,
+)
 
 SBI = (
     "Dear UPI user A/C X1234 debited by 500.0 on date 05Jan27 trf to RAVI KUMAR "
@@ -109,3 +117,34 @@ def test_bank_messages_keep_no_private_numbers():
         masked = mask_private_details(sms)
         for secret in ("1234 ", "5678 ", "XX901", "7308080808", "700587654321", "636212345678"):
             assert secret not in masked
+
+
+@pytest.mark.parametrize("sms", [
+    "Your A/C XX1234 is credited with Rs 500.00 on 10-01-27 by UPI from RAMESH. Ref 701012345678",
+    "You have received Rs 500 sent by RAMESH on 10-01-27. UPI Ref 701012345678",
+    "Dear Customer, your A/C X1234 has a credit by UPI of Rs 500.00 on 10/01/27",
+    "Refund of Rs 500 for your payment to SHOP is processed on 10-01-27. Ref 701012345678",
+    "Rs 500 debited on 05-01-27 has been reversed to your A/C XX1234 on 10-01-27",
+    "UPI reversal: Rs 500.00 added to A/C XX1234 on 10Jan27",
+])
+def test_money_coming_in_does_not_fill_in_the_payment(sms):
+    assert read_sms(sms) == {
+        "amount": None, "paid_on": None, "reference": None, "message": NOT_A_PAYMENT,
+    }
+
+
+def test_debited_and_ramesh_credited_is_still_a_payment():
+    sms = "A/C XX1234 debited for Rs 500.00 on 05-01-27; RAMESH credited. UPI:700512345678"
+    assert read_sms(sms) == {
+        "amount": 500.0, "paid_on": date(2027, 1, 5), "reference": "700512345678",
+    }
+
+
+@pytest.mark.parametrize("sms", [
+    SBI, HDFC, ICICI,
+    "Rs 500 spent on your Credit Card XX1234 on 05-01-27 at SHOP",
+    "UPI payment failed. Rs 500 debited on 05-01-27 will be reversed in 5 days",
+    "Rs 500 on 05-01-27, UPI Ref 700512345678",
+])
+def test_payment_messages_are_not_money_coming_in(sms):
+    assert not is_money_coming_in(sms)
