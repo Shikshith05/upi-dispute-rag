@@ -1,0 +1,37 @@
+# Decisions
+
+Choices made while completing the project without asking, and why. Newest stages are at the bottom.
+
+## Setup
+
+- **Branch:** local `main` was fast-forwarded to GitHub's `main` (which already had `first-stage` merged). All new work is on `complete-app`. `main` was not changed on GitHub.
+- **Disk:** D: had 215.9 GB free, so the "6 GB or more" path was used: CPU-only torch in `.venv`. Nothing in `D:\prime\torch_gpu` was changed.
+- **Python 3.11**, the same version `torch_gpu` uses, so torch 2.5.1 has a matching build.
+- **Model:** `all-MiniLM-L6-v2` was already in `D:\huggingface`. It was only read.
+
+## Stage 1: fixes
+
+- **RBI links.** All `www.rbi.org.in` links in `chunks.jsonl` now redirect to the RBI home page. The same documents open on RBI's own classic site, `web.rbi.org.in`, so the links were changed to that host. The normal page for the 2025 directions shows only a title, so those four rules link to RBI's saved version of 28 November 2025.
+- **Official wording checked.** All 23 `text` fields were compared with the source pages on 2 January 2027. All match, apart from table headings, line breaks and clause letters. No `text`, date, source name or `to_check` note was changed.
+- **The two Ombudsman rules** still come from the DBS and SBI copies, as before. Your notes in `to_check` still apply.
+- **Table 1 amounts** (₹5,000 / ₹10,000 / ₹25,000) come from the 2017 circulars and the 2025 directions. The summary shortens the list of account types. The full list is behind the source link. The co-operative bank circular does not list credit cards above ₹5 lakh.
+- **OTP as an example of carelessness.** RBI's 2026 amendment, para 4(20C), names giving someone your PIN, password or OTP. The older rules say "payment credentials", which covers the same thing.
+- **Same summary for old and new versions of a rule.** When the meaning is the same, the summary is the same. Choosing the right version is the date filter's job, not the search's job.
+- **Empty Ombudsman date = today** is set where the user is asked, not inside `filter_chunks`. The filter still skips the rule when it gets no date, so the old test for that is unchanged.
+- **Who gets the ₹100 per day?** Para 4.4(a) says the beneficiary. Para 4.8 says the customer's account. The app says "Possible compensation" and shows both.
+- **Model tests are in `tests_model/`.** An existing test checks that the model is *not* loaded when no rule matches. It only works if nothing else loaded the model first, so the model tests run last.
+
+### Scores before and after using `summary`
+
+Model `all-MiniLM-L6-v2`, commercial bank, payment on 2027-01-01. Scores are cosine similarity.
+
+| Question | Before (official text) | After (summary) |
+|---|---|---|
+| I sent money to my friend but they did not receive it | `p2p-2026` 0.245 | `p2p-2026` **0.519** |
+| I shared my OTP with a caller and money was taken from my account | negligence rule **4th**, 0.306 | negligence rule **1st**, 0.667 |
+| Someone called me, I told them the OTP and lost money | negligence rule **4th**, 0.307 | negligence rule **1st**, 0.644 |
+| I gave my OTP to a stranger | negligence rule **4th**, 0.119 | negligence rule **1st**, 0.431 |
+| The shop says it did not get my payment | `p2m-2026` 0.330 | `p2m-2026` **0.573** |
+| My bank is not replying to my complaint | `ombudsman-2026` 0.504 | `ombudsman-2026` **0.710** |
+
+You saw the negligence rule in 3rd place. My OTP sentences are worded differently from yours, which is probably why I saw 4th. These few questions were used while writing the summaries, so they show the fix works, not how good the search is in general.
