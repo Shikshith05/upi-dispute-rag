@@ -35,3 +35,12 @@ Model `all-MiniLM-L6-v2`, commercial bank, payment on 2027-01-01. Scores are cos
 | My bank is not replying to my complaint | `ombudsman-2026` 0.504 | `ombudsman-2026` **0.710** |
 
 You saw the negligence rule in 3rd place. My OTP sentences are worded differently from yours, which is probably why I saw 4th. These few questions were used while writing the summaries, so they show the fix works, not how good the search is in general.
+
+## Stage 2: SMS reading
+
+- **Regular expressions, not an LLM.** Bank messages have a small set of shapes, and this way the SMS never leaves the machine.
+- **Phone or reference?** A phone number with 91 in front has 12 digits, like a UPI reference. A number after "Ref", "RRN" or "UTR" is trusted. A 12-digit number without such a word is skipped if it looks like 91 + a mobile number.
+- **The reference is masked too** before anything goes to the LLM, because the LLM does not need it. Every number of 9 or more digits is hidden.
+- **Names are not masked.** Finding names reliably needs a language model. The SMS itself is never sent to the LLM; only the user's own description is, after masking.
+- **Year-first dates** (2027-01-05) are ignored, because you asked for day first. They are not misread as another date.
+- The test messages are made up. They copy the style of SBI, HDFC and ICICI messages but are not real ones.

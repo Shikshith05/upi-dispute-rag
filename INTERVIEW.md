@@ -73,3 +73,56 @@ return max(0, late_days) * RUPEES_PER_DAY
 **The code that matters** is one field name: the search embeds `chunk["summary"]` instead of `chunk["text"]`.
 
 **What can go wrong.** A summary can leave out a detail or be wrong, and the LLM reads it too. That is why the official text and link are always shown. The summaries were written by an AI and checked against the RBI pages, but not by a lawyer.
+
+---
+
+# Stage 2: SMS reading
+
+## 4. Reading the SMS: GOOD TO KNOW
+
+**What it does.** Finds the amount, the payment date and the 12-digit UPI reference in a bank SMS, to save typing.
+
+**Why this way.** Regular expressions are fast, free and easy to test, and the SMS stays private. An LLM could read unusual messages better, but we would have to send it private data.
+
+**Example.** `Sent Rs.1,250.50 From HDFC Bank A/C *5678 To RAVI On 05/01/27 Ref 700587654321` gives 1250.50, 5 January 2027 and `700587654321`.
+
+**The code that matters** (`sms.py`):
+
+```python
+def find_reference(sms):
+    labelled = LABELLED_REFERENCE.search(sms)
+    if labelled:
+        return labelled.group(1)
+    for match in ANY_12_DIGITS.finditer(sms):
+        if not INDIAN_PHONE.fullmatch(match.group(1)):
+            return match.group(1)
+    return None
+```
+
+- `LABELLED_REFERENCE` looks for a word like "Ref" and then 12 digits. That is the strongest sign, so we try it first.
+- `ANY_12_DIGITS` is the second try: 12 digits with no more digits beside them.
+- `INDIAN_PHONE` is 91 and then a mobile number. `919876543210` also has 12 digits, so we skip it.
+- `return None` : if we are not sure, we say nothing and the user types it.
+
+**What can go wrong.** A bank may use a new message style, and we find nothing. An unlabelled reference that starts with 91 and then 6 to 9 is skipped. We tested with made-up messages, not real ones.
+
+## 5. Hiding private details: GOOD TO KNOW
+
+**What it does.** Replaces account numbers, phone numbers and UPI IDs with labels like `[PHONE]` before text goes to the LLM.
+
+**Why this way.** The LLM belongs to another company. It does not need these details to explain a rule. We could have used a tool such as Microsoft Presidio, which finds more kinds of data but is a large dependency.
+
+**Example.** `I sent it to 9876543210@ybl` becomes `I sent it to [UPI_ID]`.
+
+**The code that matters** is a list of (pattern, label) pairs, used in order:
+
+```python
+for pattern, label in PRIVATE_DETAILS:
+    text = pattern.sub(label, text)
+return text
+```
+
+- The UPI ID pattern comes first. `9876543210@ybl` contains a phone number, so hiding phones first would leave `[PHONE]@ybl`.
+- `pattern.sub(label, text)` replaces every match.
+
+**What can go wrong.** Names and addresses are not hidden. An account number written in words is not found.
