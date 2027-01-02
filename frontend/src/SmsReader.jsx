@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { readSms } from "./api.js";
 import { formatDate, formatRupees } from "./format.js";
+import { useIsOpen } from "./useIsOpen.js";
 
 // Say what was found in the SMS, so the user can check it.
 function describeResult({ amount, paid_on, reference }) {
@@ -20,6 +21,7 @@ export default function SmsReader({ onRead }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isReading, setIsReading] = useState(false);
+  const isOpen = useIsOpen();
 
   async function read() {
     setMessage("");
@@ -31,6 +33,11 @@ export default function SmsReader({ onRead }) {
     setIsReading(true);
     try {
       const result = await readSms(sms);
+      if (!isOpen.current) return; // after Back, a late result is ignored
+      if (result.message) {
+        setError(result.message); // for example, a refund SMS
+        return;
+      }
       onRead(result);
       setMessage(describeResult(result));
     } catch (problem) {

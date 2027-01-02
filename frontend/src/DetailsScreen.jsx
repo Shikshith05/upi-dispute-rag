@@ -3,6 +3,7 @@ import { getAnswer } from "./api.js";
 import { BANK_TYPES, isFailedPayment } from "./choices.js";
 import { today } from "./format.js";
 import SmsReader from "./SmsReader.jsx";
+import { useIsOpen } from "./useIsOpen.js";
 
 // Change the form into the fields that /api/answer expects.
 function makeRequest(problem, details) {
@@ -45,6 +46,7 @@ function DateField({ id, label, hint, value, required, onChange }) {
 export default function DetailsScreen({ problem, details, onChange, onAnswer, onBack }) {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const isOpen = useIsOpen();
 
   function fillFromSms({ amount, paid_on, reference }) {
     const changes = { amount, reference };
@@ -57,7 +59,8 @@ export default function DetailsScreen({ problem, details, onChange, onAnswer, on
     setError("");
     setIsLoading(true);
     try {
-      onAnswer(await getAnswer(makeRequest(problem, details)));
+      const answer = await getAnswer(makeRequest(problem, details));
+      if (isOpen.current) onAnswer(answer); // after Back, a late answer is ignored
     } catch (problemFound) {
       setError(problemFound.message);
       setIsLoading(false);

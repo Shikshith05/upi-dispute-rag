@@ -118,6 +118,43 @@ async function checkErrorsAndLoading(page) {
   await page.getByText("We can't reach the server.").waitFor();
 }
 
+// Press Back while the answer, and then the SMS result, are still on their way.
+async function checkBackWhileLoading(page) {
+  const waitThenContinue = async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  };
+  await page.route("**/api/*", waitThenContinue);
+
+  await openProblem(page, "My friend didn't get the money");
+  await page.getByLabel("Type of bank").selectOption("COMMERCIAL");
+  await page.getByLabel("Payment date").fill(daysAgo(5));
+  const lateAnswer = page.waitForResponse("**/api/answer");
+  await page.getByRole("button", { name: "Show my answer" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+  await (await lateAnswer).finished();
+  await page.waitForTimeout(200);
+  assert.equal(await page.getByRole("heading", { level: 1 }).innerText(), "What went wrong?");
+
+  await page.getByRole("button", { name: "My friend didn't get the money" }).click();
+  await page.getByLabel("Bank SMS (optional)").fill(`Rs.500 debited on ${dayFirst(daysAgo(5))}`);
+  const lateSms = page.waitForResponse("**/api/analyze");
+  await page.getByRole("button", { name: "Read SMS" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "The shop didn't get the payment" }).click();
+  await (await lateSms).finished();
+  await page.waitForTimeout(200);
+  assert.equal(await page.getByLabel("Payment date").inputValue(), "", "Old SMS filled in a new form");
+}
+
+async function checkRefundSms(page) {
+  await openProblem(page, "My friend didn't get the money");
+  await page.getByLabel("Bank SMS (optional)").fill(`Refund of Rs.500 credited on ${dayFirst(daysAgo(1))}`);
+  await page.getByRole("button", { name: "Read SMS" }).click();
+  await page.getByText("not about your payment").waitFor();
+  assert.equal(await page.getByLabel("Payment date").inputValue(), "");
+}
+
 // The real LLM was never used, so this reply is fake. It only checks the screen.
 async function checkExplanationIsShown(page) {
   await page.route("**/api/answer", async (route) => {
@@ -172,6 +209,8 @@ const CHECKS = [
   checkFraud,
   checkIgnoredComplaint,
   checkErrorsAndLoading,
+  checkBackWhileLoading,
+  checkRefundSms,
   checkExplanationIsShown,
   checkKeyboardAndLook,
 ];
