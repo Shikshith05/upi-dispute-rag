@@ -4,7 +4,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from calculate import DAYS_ALLOWED, compensation
+from calculate import DAYS_ALLOWED, compensation, compensation_note
 from search import MIN_SCORE, TOP_K, find_rules, load_chunks
 
 CHUNKS_PATH = Path(__file__).parent / "chunks.jsonl"
@@ -55,10 +55,17 @@ def ask_date(prompt, today, optional=False):
         print("The date cannot be in the future.")
 
 
+def ask_ombudsman_date(today):
+    """Ask when the user complained to the Ombudsman. Empty means not yet, so use today."""
+    prompt = "Date you complained to the RBI Ombudsman, or Enter if not yet"
+    return ask_date(prompt, today, optional=True) or today
+
+
 def print_rule(chunk, score):
     """Print one rule with its score, dates and source."""
     print(f"\n[{chunk['id']}] score {score:.2f}")
-    print(f"  {chunk['text']}")
+    print(f"  In simple words: {chunk['summary']}")
+    print(f"  Official text: {chunk['text']}")
     print(f"  Active: {chunk['start']} to {chunk['end'] or 'now'}")
     print(f"  Source: {chunk['source']}")
     print(f"  Link: {chunk['url']}")
@@ -82,7 +89,7 @@ def print_results(results):
 
 def print_amount(problem, paid_on, returned_on, today):
     """Print the compensation, if this problem has a fixed daily amount."""
-    print("\n=== COMPENSATION ===")
+    print("\n=== POSSIBLE COMPENSATION ===")
     if problem not in DAYS_ALLOWED:
         print("No fixed daily compensation for this problem. Read the rules above.")
         return
@@ -94,6 +101,9 @@ def print_amount(problem, paid_on, returned_on, today):
     print(f"Rs.{amount}")
     if returned_on is None:
         print("Counted up to today, because the money is not back yet.")
+    note = compensation_note(problem)
+    if amount > 0 and note:
+        print(note)
 
 
 def main():
@@ -111,7 +121,7 @@ def main():
 
     complained_on = None
     if problem == "BANK_NOT_RESPONDING":
-        complained_on = ask_date("Date you complained to the RBI Ombudsman", today)
+        complained_on = ask_ombudsman_date(today)
 
     question = input("Describe the problem in your own words: ").strip()
 

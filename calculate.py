@@ -7,6 +7,11 @@ DAYS_ALLOWED = {
     "P2P_NOT_CREDITED": 1,
     "P2M_NOT_CONFIRMED": 5,
 }
+PERSON_TO_PERSON_NOTE = (
+    "RBI's rules do not make clear who receives this money when you pay a person. "
+    "Paragraph 4.4(a) says the penalty goes to the beneficiary (the person you paid). "
+    "Paragraph 4.8 says it goes to the customer's account. Ask your bank who will get it."
+)
 
 
 def compensation(problem, paid_on, returned_on, today):
@@ -26,3 +31,10 @@ def compensation(problem, paid_on, returned_on, today):
     due_date = paid_on + timedelta(days=DAYS_ALLOWED[problem])
     late_days = (last_day - due_date).days
     return max(0, late_days) * RUPEES_PER_DAY
+
+
+def compensation_note(problem):
+    """Return a warning about who receives the money, or an empty string."""
+    if problem == "P2P_NOT_CREDITED":
+        return PERSON_TO_PERSON_NOTE
+    return ""
