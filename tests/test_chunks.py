@@ -4,15 +4,20 @@ import re
 from datetime import date
 from pathlib import Path
 
-from options import FAILED_PAYMENTS
+from options import FAILED_PAYMENTS, PROBLEMS
 from search import load_chunks
 
 CHUNKS = load_chunks(Path(__file__).parent.parent / "chunks.jsonl")
 
 
-def test_there_are_23_rules_with_different_ids():
-    assert len(CHUNKS) == 23
-    assert len({chunk["id"] for chunk in CHUNKS}) == 23
+def test_every_rule_has_its_own_id():
+    ids = [chunk["id"] for chunk in CHUNKS]
+    assert ids
+    assert len(set(ids)) == len(ids)
+
+
+def test_every_problem_has_a_rule():
+    assert {chunk["problem"] for chunk in CHUNKS} == set(PROBLEMS)
 
 
 def test_every_rule_has_text_summary_source_and_link():

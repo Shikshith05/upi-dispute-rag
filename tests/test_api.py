@@ -155,7 +155,8 @@ def test_source():
 
 
 def test_health():
-    assert client.get("/api/health").json() == {"status": "ok", "rules": 23, "llm_configured": False}
+    health = client.get("/api/health").json()
+    assert health == {"status": "ok", "rules": len(api.CHUNKS), "llm_configured": False}
 
 
 # Rate limit
