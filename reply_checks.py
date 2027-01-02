@@ -138,15 +138,15 @@ def remove_ids(reply, ids):
     return reply
 
 
-def get_allowed_text(cited_rules, amount):
+def get_allowed_text(cited_rules, money):
     """Join everything the reply may take numbers from: the calculation and the cited rules."""
-    parts = [describe_calculation(amount)]
+    parts = [describe_calculation(money)]
     for rule in cited_rules:
         parts += [rule["summary"], rule["text"]]
     return " | ".join(parts)
 
 
-def find_problem_in_reply(reply, rules, amount):
+def find_problem_in_reply(reply, rules, money):
     """Return why the reply cannot be trusted, or None if it passes every check."""
     rules_by_id = {rule["id"]: rule for rule in rules}
     cited_ids = find_cited_ids(reply)
@@ -157,7 +157,7 @@ def find_problem_in_reply(reply, rules, amount):
 
     # Ids are removed first: "fraud-refund-10-days-2025" is a name, not a time limit.
     words = remove_ids(reply, cited_ids)
-    allowed = get_allowed_text([rules_by_id[rule_id] for rule_id in cited_ids], amount)
+    allowed = get_allowed_text([rules_by_id[rule_id] for rule_id in cited_ids], money)
     if not find_amounts(words) <= find_amounts(allowed):
         return "an amount is not in the calculation or a cited rule"
     if not find_percentages(words) <= find_percentages(allowed):

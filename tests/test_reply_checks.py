@@ -16,6 +16,8 @@ from search import load_chunks
 
 ALL_RULES = {rule["id"]: rule for rule in load_chunks(Path(__file__).parent.parent / "chunks.jsonl")}
 RULES = [ALL_RULES["p2p-2026"]]
+FOUR_DAYS_LATE = {"amount": 400, "late_days": 4, "rupees_per_day": 100}
+TWO_DAYS_LATE = {"amount": 200, "late_days": 2, "rupees_per_day": 100}
 FRAUD_RULES = [ALL_RULES["fraud-customer-negligence-2027"], ALL_RULES["fraud-small-value-compensation-2027"]]
 NO_TIME_LIMIT = "a time limit is not in the calculation or a cited rule"
 
@@ -35,7 +37,7 @@ def test_amounts_are_read(text, amount):
 
 
 def test_reply_without_a_citation_is_rejected():
-    assert find_problem_in_reply("You will get ₹400.", RULES, 400) == "no rule was cited"
+    assert find_problem_in_reply("You will get ₹400.", RULES, FOUR_DAYS_LATE) == "no rule was cited"
 
 
 def test_amount_from_a_rule_that_was_not_cited_is_rejected():
@@ -47,7 +49,7 @@ def test_amount_from_a_rule_that_was_not_cited_is_rejected():
 
 def test_amount_in_words_is_rejected():
     reply = "You will get nine hundred rupees [p2p-2026]."
-    assert find_problem_in_reply(reply, RULES, 400) == "an amount is written in words"
+    assert find_problem_in_reply(reply, RULES, FOUR_DAYS_LATE) == "an amount is written in words"
 
 
 def test_30_days_is_accepted_when_the_cited_rule_says_it():
@@ -63,8 +65,8 @@ def test_time_limit_from_a_rule_that_was_not_cited_is_rejected():
 
 
 def test_days_late_must_match_the_calculation():
-    assert find_problem_in_reply("The money is 4 days late [p2p-2026].", RULES, 400) is None
-    assert find_problem_in_reply("The money is 9 days late [p2p-2026].", RULES, 400) == NO_TIME_LIMIT
+    assert find_problem_in_reply("The money is 4 days late [p2p-2026].", RULES, FOUR_DAYS_LATE) is None
+    assert find_problem_in_reply("The money is 9 days late [p2p-2026].", RULES, FOUR_DAYS_LATE) == NO_TIME_LIMIT
 
 
 def test_working_days_are_not_the_same_as_days():
@@ -93,7 +95,7 @@ def test_wrong_percentage_is_rejected():
 ])
 def test_calendar_date_is_rejected(day):
     reply = f"The money must come back by {day} [p2p-2026]."
-    assert find_problem_in_reply(reply, RULES, 400) == "it gives a calendar date"
+    assert find_problem_in_reply(reply, RULES, FOUR_DAYS_LATE) == "it gives a calendar date"
 
 
 @pytest.mark.parametrize("text, limits", [
@@ -119,7 +121,7 @@ def test_time_limits_are_read(text, limits):
 @pytest.mark.parametrize("words", ["in a few days", "in a couple of weeks", "with half missing"])
 def test_vague_numbers_are_rejected(words):
     reply = f"The money comes back {words} [p2p-2026]."
-    assert "not given as a number" in find_problem_in_reply(reply, RULES, 400)
+    assert "not given as a number" in find_problem_in_reply(reply, RULES, FOUR_DAYS_LATE)
 
 
 def test_a_complete_good_reply_is_accepted():
@@ -129,7 +131,7 @@ def test_a_complete_good_reply_is_accepted():
         "It is 4 days late. The possible compensation is ₹400, at ₹100 per day [p2p-2026]. "
         "Ask your bank who will receive it."
     )
-    assert find_problem_in_reply(reply, RULES, 400) is None
+    assert find_problem_in_reply(reply, RULES, FOUR_DAYS_LATE) is None
 
 
 def test_percentages_are_read():
@@ -165,7 +167,7 @@ def test_neutral_sentences_are_allowed(sentence):
 
 def test_who_gets_it_is_only_checked_for_payments_to_a_person():
     reply = "You can get ₹200 [p2m-2026]."
-    assert find_problem_in_reply(reply, [ALL_RULES["p2m-2026"]], 200) is None
+    assert find_problem_in_reply(reply, [ALL_RULES["p2m-2026"]], TWO_DAYS_LATE) is None
 
 
 def test_every_rule_summary_passes_its_own_number_checks():

@@ -1,6 +1,12 @@
 """Put the whole answer together: rules, amount, explanation, next steps and complaint."""
 
-from calculate import DAYS_ALLOWED, compensation, compensation_note, get_due_date
+from calculate import (
+    compensation,
+    compensation_note,
+    count_late_days,
+    find_daily_rule,
+    get_due_date,
+)
 from explain import explain
 from messages import NEXT_STEPS, write_complaint
 from options import PROBLEMS
@@ -30,13 +36,13 @@ def show_rule(rule):
 
 
 def work_out_compensation(rule, paid_on, returned_on, today):
-    """Return the possible amount with its details, or None if there is no daily rule."""
-    problem = rule["problem"]
-    if problem not in DAYS_ALLOWED:
-        return None
+    """Return the possible amount, and how we got it, from a rule with a daily amount."""
+    late_days = count_late_days(rule, paid_on, returned_on, today)
     return {
-        "amount": compensation(problem, paid_on, returned_on, today),
-        "due_date": get_due_date(problem, paid_on),
+        "amount": compensation(rule, late_days),
+        "late_days": late_days,
+        "rupees_per_day": rule["rupees_per_day"],
+        "due_date": get_due_date(rule, paid_on),
         "counted_to": returned_on or today,
         "still_counting": returned_on is None,
         "note": compensation_note(rule),
@@ -53,13 +59,13 @@ def build_answer(chunks, problem, bank_type, paid_on, today, returned_on=None,
     results = find_rules(chunks, question, problem, bank_type, paid_on, complained_on)
     rules = [rule for rule, _ in results]
 
-    # The daily amount comes from a rule, so without a rule there is no amount.
-    money = work_out_compensation(rules[0], paid_on, returned_on, today) if rules else None
-    late_amount = money["amount"] if money else 0
+    # The daily amount comes from a rule, so without such a rule there is no amount.
+    daily_rule = find_daily_rule(rules)
+    money = work_out_compensation(daily_rule, paid_on, returned_on, today) if daily_rule else None
 
     explanation, status = None, "no_rule_fits"
     if rules:
-        explanation, status = explain(question, rules, money and money["amount"])
+        explanation, status = explain(question, rules, money)
 
     return {
         "rules": [{**show_rule(rule), "score": score} for rule, score in results],
@@ -68,5 +74,5 @@ def build_answer(chunks, problem, bank_type, paid_on, today, returned_on=None,
         "explanation": explanation,
         "explanation_status": status,
         "next_steps": NEXT_STEPS[problem],
-        "complaint": write_complaint(problem, paid_on, returned_on, amount, reference, late_amount),
+        "complaint": write_complaint(problem, paid_on, returned_on, amount, reference, money),
     }

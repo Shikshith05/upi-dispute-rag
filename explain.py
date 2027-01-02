@@ -64,30 +64,30 @@ def has_llm_settings():
     return all(os.environ.get(name) for name in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL"))
 
 
-def build_prompt(user_text, rules, amount):
-    """Put the rules, the calculated amount and the masked user text into the prompt."""
+def build_prompt(user_text, rules, money):
+    """Put the rules, the calculation and the masked user text into the prompt."""
     rule_lines = [f"[{rule['id']}] {rule['summary']}" for rule in rules]
     # Without < and >, the user cannot close the <user_text> block early.
     safe_text = mask_private_details(user_text).replace("<", " ").replace(">", " ")
     return PROMPT.format(
         no_rule_fits=NO_RULE_FITS,
         rules="\n".join(rule_lines),
-        calculation=describe_calculation(amount),
+        calculation=describe_calculation(money),
         user_text=safe_text,
     )
 
 
-def explain(user_text, rules, amount):
+def explain(user_text, rules, money):
     """Return (explanation, status). The explanation is None if it cannot be trusted."""
     if not has_llm_settings():
         return None, "no_key"
     try:
-        reply = ask_llm(build_prompt(user_text, rules, amount)).strip()
+        reply = ask_llm(build_prompt(user_text, rules, money)).strip()
     except (httpx.HTTPError, KeyError, IndexError, TypeError, AttributeError, ValueError):
         return None, "llm_error"
 
     if reply == NO_RULE_FITS:
         return None, "no_rule_fits"
-    if find_problem_in_reply(reply, rules, amount):
+    if find_problem_in_reply(reply, rules, money):
         return None, "check_failed"
     return reply, "ok"

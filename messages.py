@@ -10,7 +10,7 @@ NEXT_STEPS = {
     "P2M_NOT_CONFIRMED": [
         "Ask the shop to check its payment records, and keep its answer or bill.",
         "Open the payment in your UPI app and raise a dispute. Note the complaint number.",
-        "If the money is not back after 5 days, complain to your bank in writing. Give the payment date and the UPI reference.",
+        "If the money does not come back in time, complain to your bank in writing. Give the payment date and the UPI reference.",
         "If the bank does not reply within 30 days, or its reply does not help, complain to the RBI Ombudsman at https://cms.rbi.org.in.",
     ],
     "FRAUD": [
@@ -43,7 +43,7 @@ def describe_payment(paid_on, amount, reference):
     )
 
 
-def describe_late_payment(problem, returned_on, late_amount):
+def describe_late_payment(problem, returned_on, money):
     """Return what went wrong with a failed payment and what the user asks for."""
     receiver = "the person I paid" if problem == "P2P_NOT_CREDITED" else "the shop"
     lines = [f"My account was debited, but {receiver} did not receive this UPI payment."]
@@ -51,25 +51,28 @@ def describe_late_payment(problem, returned_on, late_amount):
         lines.append("The money has not come back to my account. Please return it.")
     else:
         lines.append(f"The money came back only on {format_date(returned_on)}.")
-    if late_amount > 0:
-        lines.append(ask_for_compensation(problem, late_amount, still_late=returned_on is None))
+    if money and money["late_days"] > 0:
+        lines.append(ask_for_compensation(problem, money, still_late=returned_on is None))
     return " ".join(lines)
 
 
-def ask_for_compensation(problem, late_amount, still_late):
+def ask_for_compensation(problem, money, still_late):
     """Ask for the daily compensation. RBI is not clear who gets it if a person was paid."""
-    count = f"By my count, this is ₹{late_amount}{' so far' if still_late else ''}."
+    count = f"By my count, this is ₹{money['amount']}{' so far' if still_late else ''}."
     if problem == "P2P_NOT_CREDITED":
         return (
             "Please also pay any compensation due under RBI's rules, "
             f"and confirm who will receive it. {count}"
         )
-    return f"Please also pay the compensation of ₹100 per day of delay under RBI's rules. {count}"
+    return (
+        f"Please also pay the compensation of ₹{money['rupees_per_day']} per day of delay "
+        f"under RBI's rules. {count}"
+    )
 
 
-def write_complaint(problem, paid_on, returned_on=None, amount=None, reference=None, late_amount=0):
+def write_complaint(problem, paid_on, returned_on=None, amount=None, reference=None, money=None):
     """Return a complaint the user can copy, or None if there is nothing to complain about."""
-    if returned_on is not None and late_amount == 0:
+    if returned_on is not None and not (money and money["late_days"]):
         return None
 
     receiver, subject = "The Manager\n[Bank name]", "Failed UPI payment"
@@ -88,7 +91,7 @@ def write_complaint(problem, paid_on, returned_on=None, amount=None, reference=N
             "Please look into my complaint. Proof of my complaint to the bank is attached."
         )
     else:
-        body = describe_late_payment(problem, returned_on, late_amount)
+        body = describe_late_payment(problem, returned_on, money)
 
     return (
         f"To: {receiver}\n\nSubject: {subject}\n\n{body}\n\n"

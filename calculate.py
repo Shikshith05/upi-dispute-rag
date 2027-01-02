@@ -1,23 +1,25 @@
-"""Work out the compensation for a failed UPI payment that was returned late."""
+"""Work out the compensation for a failed UPI payment that was returned late.
+
+The allowed days and the daily amount come from the rule, so a new rule needs no new code.
+"""
 
 from datetime import timedelta
 
-RUPEES_PER_DAY = 100
-DAYS_ALLOWED = {
-    "P2P_NOT_CREDITED": 1,
-    "P2M_NOT_CONFIRMED": 5,
-}
+
+def find_daily_rule(rules):
+    """Return the first rule that has a daily amount, or None."""
+    return next((rule for rule in rules if "rupees_per_day" in rule), None)
 
 
-def get_due_date(problem, paid_on):
+def get_due_date(rule, paid_on):
     """Return the last day the money can come back without being late."""
-    return paid_on + timedelta(days=DAYS_ALLOWED[problem])
+    return paid_on + timedelta(days=rule["days_allowed"])
 
 
-def compensation(problem, paid_on, returned_on, today):
-    """Return the compensation in rupees. Use returned_on=None if not returned yet."""
-    if problem not in DAYS_ALLOWED:
-        raise ValueError(f"No daily compensation rule for problem: {problem}")
+def count_late_days(rule, paid_on, returned_on, today):
+    """Return how many days late the money is. Use returned_on=None if not returned yet."""
+    if "days_allowed" not in rule:
+        raise ValueError(f"No daily compensation rule for problem: {rule['problem']}")
 
     if returned_on is None:
         if today < paid_on:
@@ -28,8 +30,12 @@ def compensation(problem, paid_on, returned_on, today):
             raise ValueError("The return date cannot be before the payment date.")
         last_day = returned_on
 
-    late_days = (last_day - get_due_date(problem, paid_on)).days
-    return max(0, late_days) * RUPEES_PER_DAY
+    return max(0, (last_day - get_due_date(rule, paid_on)).days)
+
+
+def compensation(rule, late_days):
+    """Return the compensation in rupees."""
+    return late_days * rule["rupees_per_day"]
 
 
 def compensation_note(rule):
@@ -49,9 +55,11 @@ def compensation_note(rule):
     )
 
 
-def describe_calculation(amount):
+def describe_calculation(money):
     """Say in words what the code calculated. The reply may use these numbers."""
-    if amount is None:
+    if money is None:
         return "No amount was calculated."
-    late_days = amount // RUPEES_PER_DAY
-    return f"Possible compensation: ₹{amount} ({late_days} days late, ₹{RUPEES_PER_DAY} per day)."
+    return (
+        f"Possible compensation: ₹{money['amount']} "
+        f"({money['late_days']} days late, ₹{money['rupees_per_day']} per day)."
+    )
