@@ -15,3 +15,6 @@ BANK_TYPES = {
     "UCB": "Urban co-operative bank",
     "RCB": "Rural co-operative bank",
 }
+
+# A UPI payment that left the account but did not arrive. These can have daily compensation.
+FAILED_PAYMENTS = ("P2P_NOT_CREDITED", "P2M_NOT_CONFIRMED")

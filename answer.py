@@ -61,7 +61,7 @@ def build_answer(chunks, problem, bank_type, paid_on, today, returned_on=None,
         explanation, status = explain(question, rules, money and money["amount"])
 
     return {
-        "rules": [show_rule(rule) for rule in rules],
+        "rules": [{**show_rule(rule), "score": score} for rule, score in results],
         "weak_match": bool(results) and is_weak_match(results),
         "compensation": money,
         "explanation": explanation,

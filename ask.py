@@ -4,9 +4,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from calculate import DAYS_ALLOWED, compensation, compensation_note
-from options import BANK_TYPES, PROBLEMS
-from search import TOP_K, find_rules, is_weak_match, load_chunks
+from answer import build_answer, find_date_error
+from options import BANK_TYPES, FAILED_PAYMENTS, PROBLEMS
+from search import TOP_K, load_chunks
 
 CHUNKS_PATH = Path(__file__).parent / "chunks.jsonl"
 
@@ -46,48 +46,54 @@ def ask_ombudsman_date(today):
     return ask_date(prompt, today, optional=True) or today
 
 
-def print_rule(chunk, score):
+def print_rule(rule):
     """Print one rule with its score, dates and source."""
-    print(f"\n[{chunk['id']}] meaning score {score:.2f}")
-    print(f"  In simple words: {chunk['summary']}")
-    print(f"  Official text: {chunk['text']}")
-    print(f"  Active: {chunk['start']} to {chunk['end'] or 'now'}")
-    print(f"  Source: {chunk['source']}")
-    print(f"  Link: {chunk['url']}")
+    print(f"\n[{rule['id']}] meaning score {rule['score']:.2f}")
+    print(f"  In simple words: {rule['summary']}")
+    print(f"  Official text: {rule['text']}")
+    print(f"  Active: {rule['start']} to {rule['end'] or 'now'}")
+    print(f"  Source: {rule['source']}")
+    print(f"  Link: {rule['url']}")
 
 
-def print_results(results):
+def print_rules(rules, weak_match):
     """Print the best matches first, then the other rules that also applied."""
-    if is_weak_match(results):
+    if weak_match:
         print("\nWarning: weak match. Check that these rules fit your question.")
 
     print("\n=== BEST MATCHES ===")
-    for chunk, score in results[:TOP_K]:
-        print_rule(chunk, score)
+    for rule in rules[:TOP_K]:
+        print_rule(rule)
 
-    if len(results) > TOP_K:
+    if len(rules) > TOP_K:
         print("\n=== OTHER RULES THAT ALSO APPLIED ===")
-        for chunk, score in results[TOP_K:]:
-            print_rule(chunk, score)
+        for rule in rules[TOP_K:]:
+            print_rule(rule)
 
 
-def print_amount(problem, paid_on, returned_on, today):
+def print_amount(money):
     """Print the compensation, if this problem has a fixed daily amount."""
     print("\n=== POSSIBLE COMPENSATION ===")
-    if problem not in DAYS_ALLOWED:
+    if money is None:
         print("No fixed daily compensation for this problem. Read the rules above.")
         return
-    try:
-        amount = compensation(problem, paid_on, returned_on, today)
-    except ValueError as error:
-        print(f"Could not calculate: {error}")
-        return
-    print(f"Rs.{amount}")
-    if returned_on is None:
+    print(f"Rs.{money['amount']}")
+    if money["still_counting"]:
         print("Counted up to today, because the money is not back yet.")
-    note = compensation_note(problem)
-    if amount > 0 and note:
-        print(note)
+    if money["amount"] > 0 and money["note"]:
+        print(money["note"])
+
+
+def print_answer(answer):
+    """Print the rules, the amount and, if there is one, the LLM's explanation."""
+    if not answer["rules"]:
+        print("No RBI rule in our data matches this problem, bank type and date.")
+        return
+    print_rules(answer["rules"], answer["weak_match"])
+    print_amount(answer["compensation"])
+    if answer["explanation"]:
+        print("\n=== EXPLANATION (written by AI, check the rules above) ===")
+        print(answer["explanation"])
 
 
 def main():
@@ -100,7 +106,7 @@ def main():
     paid_on = ask_date("\nPayment date", today)
 
     returned_on = None
-    if problem in DAYS_ALLOWED:
+    if problem in FAILED_PAYMENTS:
         returned_on = ask_date("Date the money came back, or Enter if not yet", today, optional=True)
 
     complained_on = None
@@ -109,15 +115,18 @@ def main():
 
     question = input("Describe the problem in your own words: ").strip()
 
-    print("\nSearching...")
-    chunks = load_chunks(CHUNKS_PATH)
-    results = find_rules(chunks, question, problem, bank_type, paid_on, complained_on)
-    if not results:
-        print("No RBI rule in our data matches this problem, bank type and date.")
+    date_error = find_date_error(paid_on, returned_on, complained_on, today)
+    if date_error:
+        print(date_error)
         return
 
-    print_results(results)
-    print_amount(problem, paid_on, returned_on, today)
+    print("\nSearching...")
+    chunks = load_chunks(CHUNKS_PATH)
+    print_answer(
+        build_answer(
+            chunks, problem, bank_type, paid_on, today, returned_on, complained_on, question
+        )
+    )
 
 
 if __name__ == "__main__":
