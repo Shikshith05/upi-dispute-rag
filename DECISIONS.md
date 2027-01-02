@@ -53,3 +53,12 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **Rules with no shared word are not in the keyword list**, so they get nothing from it. Otherwise a rule would gain points for its position in the file.
 - **Ties** after merging keep the meaning order.
 - **The score shown to users is still the meaning score** (0 to 1). The merged score is about 0.03 for the best possible rule, which means nothing to a reader. So the scores may not be in falling order.
+
+## Stage 4: LLM explanation
+
+- **The real LLM was not tested.** There is no key. Every LLM test uses a fake reply.
+- **No OpenAI package.** One `httpx.post` is enough, and `httpx` was already installed with the other packages.
+- **Three extra checks** beyond the two you asked for. A reply is also rejected if it cites nothing, writes money in words ("nine hundred"), or has a link, UPI ID or phone number. The last one matters because a prompt injection could try to send a worried user to a scammer.
+- **A rejected reply is not retried.** The rules and the amount are shown instead, so the user always gets an answer.
+- **The payment amount is not sent to the LLM.** If the LLM repeats an amount from the user's own text, the check rejects it. That is a harmless false alarm.
+- **Only the summaries are sent**, not RBI's long text. The check accepts amounts from either.
