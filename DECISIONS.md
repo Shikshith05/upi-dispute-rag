@@ -82,3 +82,14 @@ You saw the negligence rule in 3rd place. My OTP sentences are worded differentl
 - **The 1930 helpline, cybercrime.gov.in, cms.rbi.org.in and 14448** were checked against the RBI documents.
 - **`ask.py` (command line) still works**, without the LLM, SMS or complaint letter.
 - **A warning about `httpx2`** appears in the tests. It comes from FastAPI's test tool and does not affect the app.
+
+## Stage 7: front end
+
+- **Fraud gets its own screen** with "Call 1930 and your bank now" before the form. The message appears again on the answer screen.
+- **"What happened?" was added to the second screen.** You did not list it, but without it, search has nothing to rank the five fraud rules with. It is optional.
+- **The SMS fills in the payment date.** The amount and reference from it go only into the complaint letter.
+- **The bank numbers are not in the app**, because a wrong or old number would be dangerous. It says to use the number on the card.
+- **Figtree is packed with the app** (`@fontsource/figtree`), so the browser does not contact Google.
+- **No extra front-end libraries:** no router and no state library. `App.jsx` remembers which screen is open.
+- **Browser check:** `playwright-core` drives the Microsoft Edge that is already installed. No browser was downloaded.
+- **npm's cache** was kept inside the project during installation and then deleted.

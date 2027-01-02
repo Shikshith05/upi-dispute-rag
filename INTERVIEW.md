@@ -366,3 +366,13 @@ return True
 - If there are already 30, we refuse. If not, we remember this request and allow it.
 
 **What can go wrong.** The counts are lost on restart. With two servers, each one counts alone. Behind a proxy, all users may look like one address.
+
+---
+
+# Stage 7: front end
+
+## 14. React screens: SKIP
+
+An ML interviewer will rarely ask about this. Know one thing: `App.jsx` keeps the current screen in `useState` and shows one of four components: problem, fraud warning, details, answer. The fraud warning comes before any form, because in a fraud the first minutes matter most.
+
+**What can go wrong.** It is only in English. It was tested in Edge at phone size, not on a real phone or with a real screen reader.
