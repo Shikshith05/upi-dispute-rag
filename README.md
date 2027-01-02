@@ -25,7 +25,7 @@ problem, bank, dates, a few words
 1. Filter     keep rules for this problem, bank type and date
 2. Rank       BM25 keywords + meaning (all-MiniLM-L6-v2), merged with RRF
 3. Calculate  ₹100 for each late day, in plain Python
-4. Explain    an LLM explains the top 3 rules (optional)
+4. Explain    an LLM explains the rules that are left (optional)
 5. Check      reject the text if a rule id, amount, % or time limit is not ours
         |
         v

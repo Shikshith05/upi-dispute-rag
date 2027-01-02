@@ -4,7 +4,7 @@ from calculate import DAYS_ALLOWED, compensation, compensation_note, get_due_dat
 from explain import explain
 from messages import NEXT_STEPS, write_complaint
 from options import PROBLEMS
-from search import TOP_K, find_rules, is_weak_match
+from search import find_rules, is_weak_match
 
 RULE_FIELDS = ("id", "summary", "text", "start", "end", "source", "url")
 
@@ -58,7 +58,7 @@ def build_answer(chunks, problem, bank_type, paid_on, today, returned_on=None,
 
     explanation, status = None, "no_rule_fits"
     if rules:
-        explanation, status = explain(question, rules[:TOP_K], money and money["amount"])
+        explanation, status = explain(question, rules, money and money["amount"])
 
     return {
         "rules": [show_rule(rule) for rule in rules],

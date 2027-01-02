@@ -1,5 +1,6 @@
 """Tests for the API and the whole answer. The model is replaced with a fake one."""
 
+import re
 from datetime import date
 
 import pytest
@@ -174,3 +175,28 @@ def test_limit_ends_after_one_minute_and_is_per_address():
     assert not rate_limit.is_allowed("a", now=59)
     assert rate_limit.is_allowed("b", now=59)
     assert rate_limit.is_allowed("a", now=60)
+
+
+def test_analyze_explains_a_refund_sms():
+    sms = "Refund of Rs 500 is credited to your A/C XX1234 on 10-01-27. Ref 701012345678"
+    body = client.post("/api/analyze", json={"sms": sms}).json()
+    assert body["paid_on"] is None
+    assert "not about your payment" in body["message"]
+
+
+def test_llm_gets_every_filtered_rule_and_may_cite_the_last_one(monkeypatch):
+    for name in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL"):
+        monkeypatch.setenv(name, "https://fake.invalid")
+    prompts = []
+
+    def fake_llm(prompt):
+        prompts.append(prompt)
+        last_id = re.findall(r"^\[(.+?)\]", prompt, re.M)[-1]
+        return f"This rule applies to you [{last_id}]."
+
+    monkeypatch.setattr(explain, "ask_llm", fake_llm)
+    response = post_answer(problem="FRAUD", paid_on="2027-01-01")
+    assert len(rule_ids(response)) == 5
+    assert all(f"[{rule_id}]" in prompts[0] for rule_id in rule_ids(response))
+    assert rule_ids(response)[-1] in response.json()["explanation"]
+    assert response.json()["explanation_status"] == "ok"

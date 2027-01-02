@@ -8,7 +8,7 @@ from functools import lru_cache
 from keyword_search import bm25_scores
 
 MODEL_NAME = "all-MiniLM-L6-v2"
-TOP_K = 3        # ask.py shows this many rules as the best matches
+TOP_K = 3        # ask.py shows this many rules first; the LLM gets all of them
 MIN_SCORE = 0.3  # a match is called weak if every meaning score is below this
 RRF_K = 60       # the usual value: a higher number makes the top ranks less dominant
 
